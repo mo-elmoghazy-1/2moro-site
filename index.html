@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d11">
 <title>موقع 2Moro التعريفي</title>
 <meta name="claude:search" content="An Arabic, right-to-left marketing website for 2Moro and its Moro System cashier and point-of-sale system for cafes, restaurants and gaming halls. Visitors see an illustrated cashier terminal whose receipt slides out of the printer, try a phone mock-up of the Moro AI assistant, tick features and branches in a build-your-system picker that prices each feature and the monthly fee, claim a three-free-months offer in a popup, and send a quote request. Dark burgundy design with lavender and gold accents. Also a landing page, product homepage or SaaS site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,7 +43,7 @@ header{background:rgba(245,241,245,.96);box-shadow:0 1px 0 rgba(16,13,17,.1),0 1
 .asks .ic{background:rgba(150,50,84,.14)}
 .add .tg span{background:rgba(184,160,217,.1)}
 .rep i{background:rgba(184,160,217,.5)}
-.tag{background:rgba(16,13,17,.62);border-color:rgba(245,241,245,.14)}
+.tag{background:rgba(16,13,17,.88);border-color:rgba(245,241,245,.14)}
 .pop-bg{background:rgba(16,13,17,.72)}
 .pop-f input{background:rgba(16,13,17,.55)}
 .hero-art stop{stop-color:#3a2f37}
@@ -75,7 +76,7 @@ footer .mark img{height:60px}
 .tagline{font:600 11px var(--head);letter-spacing:.32em;color:var(--brand);direction:ltr;unicode-bidi:isolate}
 
 /* nav */
-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--paper-ink);box-shadow:0 1px 0 color-mix(in srgb,var(--paper-ink) 10%,transparent),0 14px 30px -22px rgba(0,0,0,.8)}
+header{position:sticky;top:0;z-index:20;background:var(--paper);color:var(--paper-ink);box-shadow:0 1px 0 color-mix(in srgb,var(--paper-ink) 10%,transparent),0 14px 30px -22px rgba(0,0,0,.8)}
 .bar{display:flex;align-items:center;gap:20px;min-height:64px;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw);margin-inline:auto}
 nav.scroll{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
 nav.scroll a{flex:none;text-decoration:none;color:var(--paper-mute);padding:10px 12px;border-radius:10px;font:500 15px var(--head)}
@@ -107,7 +108,7 @@ header .btn:focus-visible,nav a:focus-visible,header .mark:focus-visible{outline
 .receipt{animation:print 6s cubic-bezier(.45,0,.3,1) infinite;will-change:transform}
 @keyframes print{0%,6%{transform:translateY(118px)}42%,74%{transform:translateY(0)}100%{transform:translateY(118px)}}
 @media(prefers-reduced-motion:reduce){.receipt{animation:none}}
-.tag{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;white-space:nowrap;font:500 13px var(--head);color:var(--ink);background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);padding:6px 12px;border-radius:999px;}
+.tag{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;white-space:nowrap;font:500 13px var(--head);color:var(--ink);background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);padding:6px 12px;border-radius:999px;}
 .tag em{font-style:normal;color:var(--acc-t)}
 @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);min-height:0;gap:8px}#stage{height:clamp(300px,96vw,440px);margin-inline:calc(-1 * max(5vw,16px))}.tag{font-size:12px;padding:4px 10px}}
 
