@@ -49,7 +49,8 @@ header{background:rgba(245,241,245,.96);box-shadow:0 1px 0 rgba(16,13,17,.1),0 1
 .hero-art stop{stop-color:#3a2f37}
 }
 
-html{scroll-behavior:smooth;scroll-padding-top:72px}
+html{scroll-behavior:smooth;scroll-padding-top:72px;overflow-x:hidden}
+@supports (overflow-x:clip){html{overflow-x:clip}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);overflow-x:clip}
 a{color:inherit}
 h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
@@ -298,7 +299,7 @@ form .btn{grid-column:1/-1}
 footer .brandbox{display:grid;gap:8px;justify-items:start}
 footer{padding:32px max(5vw,16px) 40px;display:flex;flex-wrap:wrap;gap:16px 24px;justify-content:space-between;align-items:center;background:var(--paper);color:var(--paper-mute);font-size:14px}
 
-.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.hp{position:absolute;top:0;inset-inline-start:0;width:1px;height:1px;padding:0;border:0;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* البوب أب: عرض 3 شهور */
 .pop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px}
