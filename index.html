@@ -263,6 +263,10 @@ p.offer b{color:var(--hi)}
 .step output{min-width:2ch;text-align:center;font:800 22px var(--head);font-variant-numeric:tabular-nums}
 #mbr span{color:var(--paper-mute);font-size:13px}
 .optg{grid-column:1/-1;font:600 14px var(--head);color:var(--mute);margin:10px 2px 0}
+.bizq{font:600 16px var(--head);margin:0 2px 2px}
+.biz{margin:8px 0 18px}
+.opt .pr.ask,.slip li b.ask{color:var(--mute);font-weight:500}
+.slip li b.ask{color:var(--paper-mute)}
 .sline{display:flex;justify-content:space-between;gap:10px;border-top:2px dashed var(--paper-line);padding-top:10px;margin-top:10px;font-size:15px}
 .sline span{color:var(--paper-mute)}
 .slip .btn{width:100%;margin-top:18px}
@@ -577,11 +581,21 @@ footer{padding:32px max(5vw,16px) 40px;display:flex;flex-wrap:wrap;gap:16px 24px
     <p class="lead">مفيش باقات. السيستم بيتظبط على مكانك بالظبط، وبتدفع على الحاجات اللي اخترتها بس، وبعدها اشتراك شهري 300 جنيه للأونلاين والصيانة، والفروع الزيادة اشتراكها أقل. اختار وشوف الفاتورة على طول.</p>
     <div class="build">
       <div class="pick">
+        <p class="bizq" id="bizq">الأول: نشاطك إيه؟</p>
+        <div class="filt biz" role="group" aria-labelledby="bizq" id="biz">
+          <button type="button" data-b="cafe" aria-pressed="true">كافيه وكافتيريا</button>
+          <button type="button" data-b="rest" aria-pressed="false">مطعم</button>
+          <button type="button" data-b="games" aria-pressed="false">صالة ألعاب</button>
+          <button type="button" data-b="factory" aria-pressed="false">مصنع</button>
+          <button type="button" data-b="retail" aria-pressed="false">سوبر ماركت ومحل تجاري</button>
+          <button type="button" data-b="pharmacy" aria-pressed="false">صيدلية</button>
+          <button type="button" data-b="other" aria-pressed="false">حاجة تانية</button>
+        </div>
         <div class="opt base"><span class="box" aria-hidden="true"></span><div><b>الأساس</b><p>الكاشير والدفع والورديات والفواتير والتقارير والطباعة. موجود في كل نسخة.</p></div><span class="pr" id="pr-base"></span></div>
         <div id="opts"><label class="opt on req" for="o-cloud"><input type="checkbox" id="o-cloud" checked="" disabled=""><span class="box" aria-hidden="true"></span><div><b>لوحة المدير وأبليكيشن Moro System</b><p>تتابع وتعدّل من الموبايل والكمبيوتر، والموظفين يسجلوا حضورهم بالبصمة.</p><span class="need">مطلوبة مع: Moro، المساعد الذكي</span></div><span class="pr">18,700 ج</span></label><label class="opt on" for="o-ai"><input type="checkbox" id="o-ai" checked=""><span class="box" aria-hidden="true"></span><div><b>Moro، المساعد الذكي</b><p>تسأله عن المبيعات والحضور والمخزن والمرتبات ويرد بالأرقام.</p></div><span class="pr">11,000 ج</span></label><label class="opt on req" for="o-orders"><input type="checkbox" id="o-orders" checked="" disabled=""><span class="box" aria-hidden="true"></span><div><b>الطلبات والترابيزات</b><p>الطلب على جولات لكل ترابيزة، تذكرة تحضير للبار والمطبخ، وتيك أواي بضغطة واحدة.</p><span class="need">مطلوبة مع: مكافآت المشروبات</span></div><span class="pr">2,700 ج</span></label><label class="opt" for="o-gaming"><input type="checkbox" id="o-gaming"><span class="box" aria-hidden="true"></span><div><b>صالة الألعاب</b><p>جلسات بالوقت أو مفتوحة للبلياردو وأجهزة الألعاب والبينج بونج، بإيقاف مؤقت ونقل من جهاز لجهاز، والحساب بالدقيقة.</p></div><span class="pr">2,900 ج</span></label><label class="opt on" for="o-inventory"><input type="checkbox" id="o-inventory" checked=""><span class="box" aria-hidden="true"></span><div><b>المخزن والتكاليف</b><p>وصفة لكل صنف، مشتريات وجرد، تكلفة وربح كل صنف، واقتراح باللي لازم يتطلب قبل ما يخلص.</p></div><span class="pr">3,900 ج</span></label><label class="opt" for="o-delivery"><input type="checkbox" id="o-delivery"><span class="box" aria-hidden="true"></span><div><b>التوصيل بتاع المحل</b><p>دفتر عملاء برقم الموبايل، مناطق بمصاريف توصيل، طيارين، وحالة كل أوردر.</p></div><span class="pr">2,900 ج</span></label><label class="opt" for="o-apps"><input type="checkbox" id="o-apps"><span class="box" aria-hidden="true"></span><div><b>تطبيقات التوصيل</b><p>أوردرات كل تطبيقات التوصيل بسعر التطبيق، وتقرير لكل تطبيق بالعمولة واللي ليك عنده.</p></div><span class="pr">2,400 ج</span></label><label class="opt" for="o-resv"><input type="checkbox" id="o-resv"><span class="box" aria-hidden="true"></span><div><b>حجز الترابيزات</b><p>الحجز بالاسم والميعاد وعدد الأفراد، والترابيزة بتبان محجوزة قبلها بساعتين.</p></div><span class="pr">2,400 ج</span></label><label class="opt" for="o-bar"><input type="checkbox" id="o-bar"><span class="box" aria-hidden="true"></span><div><b>شاشة البار والمطبخ</b><p>الطلبات بتظهر على شاشة تانية في المحل، وزرار جاهز لما الطلب يخلص.</p></div><span class="pr">2,400 ج</span></label><label class="opt" for="o-multi"><input type="checkbox" id="o-multi"><span class="box" aria-hidden="true"></span><div><b>أكتر من كاشير</b><p>تابلت للويتر أو كاشير تاني، كلهم شغالين على الجهاز الرئيسي من غير دفع مكرر.</p></div><span class="pr">3,900 ج</span></label><label class="opt" for="o-qr"><input type="checkbox" id="o-qr"><span class="box" aria-hidden="true"></span><div><b>منيو QR</b><p>منيو للزباين على الترابيزة، والأسعار فيه هي نفس أسعار الكاشير على طول.</p></div><span class="pr">1,500 ج</span></label><label class="opt on" for="o-rewards"><input type="checkbox" id="o-rewards" checked=""><span class="box" aria-hidden="true"></span><div><b>مكافآت المشروبات</b><p>كل كام مشروب العميل ياخد مشروب ببلاش أو خصم، برقم موبايله، حتى من غير نت.</p></div><span class="pr">2,400 ج</span></label><label class="opt" for="o-staff"><input type="checkbox" id="o-staff"><span class="box" aria-hidden="true"></span><div><b>الموظفين والحضور</b><p>حضور برقم سري على الكاشير أو بالبصمة من الموبايل جوه المحل، ومواعيد وتأخير وسلف وصلاحيات.</p></div><span class="pr">2,400 ج</span></label><label class="opt" for="o-payroll"><input type="checkbox" id="o-payroll"><span class="box" aria-hidden="true"></span><div><b>المرتبات والمصاريف</b><p>المرتبات والسلف والمصاريف وصافي الربح كل شهر، ومصاريف الموظفين بتستنى موافقتك.</p></div><span class="pr">6,500 ج</span></label><div class="optg">موقع للمحل</div><label class="opt" for="o-site"><input type="checkbox" id="o-site"><span class="box" aria-hidden="true"></span><div><b>موقع تعريفي</b><p>رئيسية ومنيو وخريطة وزرار تواصل مباشر، ومظبوط على الموبايل.</p></div><span class="pr">6,700 ج</span></label><label class="opt" for="o-seo"><input type="checkbox" id="o-seo"><span class="box" aria-hidden="true"></span><div><b>الظهور في البحث والخرايط</b><p>المحل يطلع لما حد يدوّر عليه في البحث وعلى الخرايط.</p></div><span class="pr">4,500 ج</span></label><label class="opt" for="o-lang"><input type="checkbox" id="o-lang"><span class="box" aria-hidden="true"></span><div><b>عربي وإنجليزي</b><p>نسختين من الموقع.</p></div><span class="pr">3,200 ج</span></label><label class="opt" for="o-wresv"><input type="checkbox" id="o-wresv"><span class="box" aria-hidden="true"></span><div><b>حجز من الموقع</b><p>فورم حجز بيوصل للمحل على طول.</p></div><span class="pr">4,800 ج</span></label></div>
         <div class="optg">الفروع</div>
         <div class="brs"><div><b>عدد الفروع</b><p>كل فرع زيادة السيستم بتاعه بنص السعر، والاشتراك بتاعه أقل.</p></div><div class="step" role="group" aria-label="عدد الفروع"><button type="button" id="brm" aria-label="فرع أقل">−</button><output id="brn" aria-live="polite">1</output><button type="button" id="brp" aria-label="فرع زيادة">+</button></div></div>
-        <p class="note">متعلّم على مثال لكافيه، غيّر براحتك.</p>
+        <p class="note" id="bizn">متعلّم على مثال لكافيه، غيّر براحتك.</p>
       </div>
       <aside class="sumbox">
         <div class="slip" id="slip">
@@ -589,6 +603,7 @@ footer{padding:32px max(5vw,16px) 40px;display:flex;flex-wrap:wrap;gap:16px 24px
           <ol id="sumlist"><li><span>الأساس</span><b>11,800 ج</b></li><li><span>لوحة المدير وأبليكيشن Moro System</span><b>18,700 ج</b></li><li><span>Moro، المساعد الذكي</span><b>11,000 ج</b></li><li><span>الطلبات والترابيزات</span><b>2,700 ج</b></li><li><span>المخزن والتكاليف</span><b>3,900 ج</b></li><li><span>مكافآت المشروبات</span><b>2,400 ج</b></li></ol>
           <div id="disc"><div class="dl"><span>خصم الباكدج 10%</span><b>− 5,050 ج</b></div><div class="dl"><span>خصم 2Moro</span><b>− 7,950 ج</b></div></div>
           <div class="stot"><span>الإجمالي، مرة واحدة</span><b id="total"></b></div>
+          <div class="sline sm" id="askln" hidden><span>+ الحاجات اللي سعرها بالاتفاق</span></div>
           <div class="sline"><span>الاشتراك الشهري: أونلاين وصيانة</span><b id="monthly"></b></div>
           <div class="sline sm" id="mbr" hidden><span></span></div>
           <div class="sline sm free" id="freeln" hidden><span>أول 3 شهور (اتحجزت لك)</span><b>ببلاش</b></div>
@@ -625,7 +640,7 @@ footer{padding:32px max(5vw,16px) 40px;display:flex;flex-wrap:wrap;gap:16px 24px
       <label>الاسم<input id="f-name" autocomplete="name" required></label>
       <label>اسم المحل<input id="f-shop"></label>
       <label>نوع النشاط
-        <select id="f-type"><option>كافيه</option><option>مطعم</option><option>صالة ألعاب</option><option>حاجة تانية</option></select>
+        <select id="f-type"><option>كافيه</option><option>مطعم</option><option>صالة ألعاب</option><option>مصنع</option><option>سوبر ماركت أو محل تجاري</option><option>صيدلية</option><option>حاجة تانية</option></select>
       </label>
       <label>رقم الموبايل<input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr"></label>
       <label>المدينة<input id="f-city" autocomplete="address-level2"></label>
@@ -741,14 +756,42 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /* build your system */
+/* نوع النشاط: كل اختيار ليه الأنشطة اللي بيظهر فيها (b). ALL = كل الأنشطة.
+   الميزات الجديدة (مصانع، سوبر ماركت، صيدليات) لسه ملهاش سعر: مش موجودة في PRICING.MAP،
+   فبتظهر "السعر بالاتفاق" ومش بتدخل في الإجمالي. لما تحطوا سعرها ضيفوها في PRICING.F و PRICING.MAP. */
+const BIZ={cafe:'كافيه وكافتيريا',rest:'مطعم',games:'صالة ألعاب',factory:'مصنع',retail:'سوبر ماركت ومحل تجاري',pharmacy:'صيدلية',other:'حاجة تانية'};
+const ALL=Object.keys(BIZ);
+const OPT_BIZ={orders:['cafe','rest','games'],gaming:['games'],inventory:['cafe','rest','games'],delivery:['cafe','rest','retail','pharmacy'],
+  apps:['cafe','rest','retail','pharmacy'],resv:['cafe','rest'],bar:['cafe','rest'],multi:['cafe','rest','games','retail','pharmacy'],qr:['cafe','rest'],
+  rewards:['cafe','games'],staff:ALL,payroll:ALL};
+const BIZ_DEF={cafe:['orders','inventory','rewards','cloud','ai'],rest:['orders','inventory','bar','cloud','ai'],games:['gaming','orders','rewards','cloud','ai'],
+  factory:['fjobs','fmach','fmat','cloud','ai'],retail:['barcode','stock','suppliers','cloud','ai'],pharmacy:['barcode','expiry','drugs','cloud','ai'],other:['cloud','ai']};
 const OPTS=[
-  {id:'cloud',n:'لوحة المدير وأبليكيشن Moro System',d:'تتابع وتعدّل من الموبايل والكمبيوتر، والموظفين يسجلوا حضورهم بالبصمة.'},
-  {id:'ai',n:BRAND.ai+'، المساعد الذكي',d:'تسأله عن المبيعات والحضور والمخزن والمرتبات ويرد بالأرقام.'},
-  ...ADDONS.map((a,i)=>({id:ADD_IDS[i],n:a[0],d:a[1]})),
-  {id:'site',g:'موقع للمحل',n:'موقع تعريفي',d:'رئيسية ومنيو وخريطة وزرار تواصل مباشر، ومظبوط على الموبايل.'},
-  {id:'seo',n:'الظهور في البحث والخرايط',d:'المحل يطلع لما حد يدوّر عليه في البحث وعلى الخرايط.'},
-  {id:'lang',n:'عربي وإنجليزي',d:'نسختين من الموقع.'},
-  {id:'wresv',n:'حجز من الموقع',d:'فورم حجز بيوصل للمحل على طول.'}
+  {id:'cloud',b:ALL,n:'لوحة المدير وأبليكيشن Moro System',d:'تتابع وتعدّل من الموبايل والكمبيوتر، والموظفين يسجلوا حضورهم بالبصمة.'},
+  {id:'ai',b:ALL,n:BRAND.ai+'، المساعد الذكي',d:'تسأله عن المبيعات والحضور والمخزن والمرتبات ويرد بالأرقام.'},
+  /* المصانع (ومنها مصانع التطريز) */
+  {id:'fjobs',b:['factory'],n:'الطلبيات وأوامر الشغل',d:'طلبية لكل عميل بالموديلات والكميات وميعاد التسليم، وتتابع كل طلبية لحد ما تتسلم.'},
+  {id:'fmach',b:['factory'],n:'المكن والتشغيل',d:'كل مكنة شغالة على أنهي طلبية، الإنتاج بالقطعة أو بالغرزة، ووقت الوقفة والأعطال.'},
+  {id:'fwork',b:['factory'],n:'إنتاج العمال',d:'إنتاج كل عامل في الوردية، والحساب بالقطعة أو باليومية.'},
+  {id:'fmat',b:['factory'],n:'الخامات والمخزن',d:'خيوط وقماش وخامات، الصرف على كل طلبية، وتنبيه باللي هيخلص.'},
+  {id:'fwaste',b:['factory'],n:'الهالك والجودة',d:'القطع المرفوضة والهالك لكل طلبية ومكنة، ونسبته من الإنتاج.'},
+  {id:'fcost',b:['factory'],n:'تكلفة الطلبية وحسابات العملاء',d:'تكلفة كل طلبية من خامات وشغل، والمدفوع والباقي على كل عميل.'},
+  /* سوبر ماركت ومحلات تجارية، وصيدليات */
+  {id:'barcode',b:['retail','pharmacy'],n:'البيع بالباركود',d:'قراية الباركود والميزان، والصنف بالوحدة أو بالكرتونة.'},
+  {id:'stock',b:['retail'],n:'الأصناف والمخزن',d:'رصيد كل صنف، جرد، تحويل بين الفروع، وتنبيه باللي هيخلص.'},
+  {id:'drugs',b:['pharmacy'],n:'الأدوية والبدائل',d:'بحث بالاسم التجاري أو المادة الفعالة، والبدائل لو الصنف خلص.'},
+  {id:'expiry',b:['pharmacy'],n:'الصلاحية والتشغيلات',d:'كل تشغيلة بتاريخ صلاحيتها، تنبيه قبل ما تنتهي، والبيع من الأقرب انتهاءً.'},
+  {id:'strips',b:['pharmacy'],n:'البيع بالشريط والعلبة',d:'تبيع شريط أو علبة كاملة، والسعر والرصيد بيتحسبوا لوحدهم.'},
+  {id:'suppliers',b:['retail','pharmacy'],n:'الموردين والمشتريات',d:'فواتير الشراء، المدفوع والباقي لكل مورد، ومرتجعات الموردين.'},
+  {id:'promos',b:['retail'],n:'العروض والأسعار',d:'عروض بالكمية أو لفترة، وتغيير الأسعار في كل الفروع مرة واحدة.'},
+  {id:'credit',b:['retail','pharmacy'],n:'حسابات العملاء والآجل',d:'البيع بالآجل، حد لكل عميل، وكشف حساب بالمدفوع والباقي.'},
+  {id:'points',b:['retail','pharmacy'],n:'نقاط للعملاء',d:'نقاط برقم موبايل العميل بتتحول لخصم على الفاتورة.'},
+  {id:'insur',b:['pharmacy'],n:'شركات التأمين والتعاقدات',d:'نسبة التحمل لكل شركة، وفاتورة مجمّعة لكل شركة آخر الشهر.'},
+  ...ADDONS.map((a,i)=>({id:ADD_IDS[i],b:OPT_BIZ[ADD_IDS[i]]||a[2],n:a[0],d:a[1]})),
+  {id:'site',b:ALL,g:'موقع للمحل',n:'موقع تعريفي',d:'رئيسية ومنيو وخريطة وزرار تواصل مباشر، ومظبوط على الموبايل.'},
+  {id:'seo',b:ALL,n:'الظهور في البحث والخرايط',d:'المحل يطلع لما حد يدوّر عليه في البحث وعلى الخرايط.'},
+  {id:'lang',b:ALL,n:'عربي وإنجليزي',d:'نسختين من الموقع.'},
+  {id:'wresv',b:['cafe','rest','games'],n:'حجز من الموقع',d:'فورم حجز بيوصل للمحل على طول.'}
 ];
 /* التسعير: منقول من حاسبة التسعير بتاعتكم بإعداداتها الأساسية.
    سعر كل ميزة = متوسط سعر الفريلانس وسعر الشركات في مصر (نص المسافة)، متقرّب لـ 100 لفوق.
@@ -784,32 +827,44 @@ function quoteCalc(ids,b=1){
   const pkg=multi?Math.round(shown*P.pkg/100/10)*10:0;
   return{sub:shown,branchAdd,pkg,cut:shown-pkg-total,total,monthly:monthlyFor(b)};
 }
-let branches=1;
-const picked=new Set(['orders','inventory','rewards','cloud','ai']);
+let branches=1,biz='cafe';
+const picked=new Set(BIZ_DEF.cafe);
+const hasPrice=id=>!!PRICING.MAP[id];
+const shownOpts=()=>OPTS.filter(o=>o.b.includes(biz));
+const activeIds=()=>['base',...shownOpts().filter(o=>picked.has(o.id)).map(o=>o.id)];
+const prTxt=id=>hasPrice(id)?egp(optP(id)):'السعر بالاتفاق';
 const optsEl=document.getElementById('opts');
 const nameOf=id=>OPTS.find(o=>o.id===id).n;
-function required(){const r={};picked.forEach(id=>(NEEDS[id]||[]).forEach(n=>{(r[n]=r[n]||[]).push(id)}));return r}
+function required(){const on=new Set(shownOpts().map(o=>o.id)),r={};picked.forEach(id=>{if(on.has(id))(NEEDS[id]||[]).forEach(n=>{if(on.has(n))(r[n]=r[n]||[]).push(id)})});return r}
 function drawOpts(){
   const req=required();Object.keys(req).forEach(id=>picked.add(id));
-  optsEl.innerHTML=OPTS.map(o=>{const on=picked.has(o.id),rq=req[o.id];return `<label class="opt${on?' on':''}${rq?' req':''}" for="o-${o.id}"><input type="checkbox" id="o-${o.id}" ${on?'checked':''} ${rq?'disabled':''}><span class="box" aria-hidden="true"></span><div><b>${esc(o.n)}</b><p>${esc(o.d)}</p>${rq?`<span class="need">مطلوبة مع: ${rq.map(x=>esc(nameOf(x))).join('، ')}</span>`:''}</div><span class="pr">${egp(optP(o.id))}</span></label>`;}).join('');
-  optsEl.querySelectorAll('label').forEach((l,i)=>{const g=OPTS[i].g;if(g)l.insertAdjacentHTML('beforebegin',`<div class="optg">${esc(g)}</div>`)});
-  const ids=['base',...OPTS.filter(o=>picked.has(o.id)).map(o=>o.id)],nm=id=>id==='base'?'الأساس':nameOf(id);
+  const vis=shownOpts();
+  optsEl.innerHTML=vis.map(o=>{const on=picked.has(o.id),rq=req[o.id];return `<label class="opt${on?' on':''}${rq?' req':''}" for="o-${o.id}"><input type="checkbox" id="o-${o.id}" ${on?'checked':''} ${rq?'disabled':''}><span class="box" aria-hidden="true"></span><div><b>${esc(o.n)}</b><p>${esc(o.d)}</p>${rq?`<span class="need">مطلوبة مع: ${rq.map(x=>esc(nameOf(x))).join('، ')}</span>`:''}</div><span class="pr${hasPrice(o.id)?'':' ask'}">${prTxt(o.id)}</span></label>`;}).join('');
+  optsEl.querySelectorAll('label').forEach((l,i)=>{const g=vis[i].g;if(g)l.insertAdjacentHTML('beforebegin',`<div class="optg">${esc(g)}</div>`)});
+  const ids=activeIds(),nm=id=>id==='base'?'الأساس':nameOf(id),asks=ids.filter(id=>id!=='base'&&!hasPrice(id));
+  document.getElementById('askln').hidden=!asks.length;
   const q=quoteCalc(ids,branches),bt=document.getElementById('brn');bt.textContent=branches;
   document.getElementById('brm').disabled=branches<=1;document.getElementById('brp').disabled=branches>=PRICING.maxBranches;
   document.getElementById('pr-base').textContent=egp(optP('base'));
-  document.getElementById('sumlist').innerHTML=ids.map(id=>`<li><span>${esc(nm(id))}</span><b>${egp(optP(id))}</b></li>`).join('')+(branches>1?`<li><span>${branches===2?'فرع زيادة':branches===3?'فرعين زيادة':(branches-1)+' فروع زيادة'} (السيستم بنص سعره)</span><b>${egp(q.branchAdd)}</b></li>`:'');
+  document.getElementById('sumlist').innerHTML=ids.map(id=>`<li><span>${esc(nm(id))}</span><b${hasPrice(id)?'':' class="ask"'}>${id==='base'||hasPrice(id)?egp(optP(id)):'بالاتفاق'}</b></li>`).join('')+(branches>1?`<li><span>${branches===2?'فرع زيادة':branches===3?'فرعين زيادة':(branches-1)+' فروع زيادة'} (السيستم بنص سعره)</span><b>${egp(q.branchAdd)}</b></li>`:'');
   document.getElementById('disc').innerHTML=(q.pkg?`<div class="dl"><span>خصم الباكدج ${PRICING.pkg}%</span><b>− ${egp(q.pkg)}</b></div>`:'')+(q.cut>0?`<div class="dl"><span>خصم ${esc(BRAND.name)}</span><b>− ${egp(q.cut)}</b></div>`:'');
   document.getElementById('total').textContent=egp(q.total);
   document.getElementById('monthly').textContent=egp(q.monthly)+' / شهر';
   const mb=document.getElementById('mbr');mb.hidden=branches<2;mb.querySelector('span').textContent=branchesText(branches);
   document.getElementById('freeln').hidden=!offerClaimed();
   document.getElementById('yearly').textContent=egp(q.monthly*PRICING.yearMonths);
-  document.getElementById('f-picks').innerHTML='<b>الحاجات اللي اخترتها</b>'+esc(ids.map(nm).join('، '))+(branches>1?'<br>عدد الفروع: '+branches:'')+'<br>الإجمالي: '+esc(egp(q.total))+' مرة واحدة، و'+esc(egp(q.monthly))+' في الشهر'+(offerClaimed()?' (أول '+PRICING.freeMonths+' شهور ببلاش، اتحجزت لك)':'');
+  document.getElementById('f-picks').innerHTML='<b>الحاجات اللي اخترتها</b>'+esc('النشاط: '+BIZ[biz])+'<br>'+esc(ids.map(nm).join('، '))+(branches>1?'<br>عدد الفروع: '+branches:'')+'<br>الإجمالي: '+esc(egp(q.total))+' مرة واحدة، و'+esc(egp(q.monthly))+' في الشهر'+(offerClaimed()?' (أول '+PRICING.freeMonths+' شهور ببلاش، اتحجزت لك)':'')+(asks.length?'<br>'+esc('وسعر بالاتفاق لـ: '+asks.map(nm).join('، ')):'');
 }
 function branchesText(b){const t=PRICING.tiers,ord=['الأول','التاني','التالت'];return 'الفرع '+t.slice(0,Math.min(b,t.length)).map((v,i)=>i===t.length-1&&b>t.length?`${ord[i]} وكل فرع بعده ${v}`:`${ord[i]} ${v}`).join('، ')}
 document.getElementById('brm').addEventListener('click',()=>{if(branches>1){branches--;drawOpts()}});
 document.getElementById('brp').addEventListener('click',()=>{if(branches<PRICING.maxBranches){branches++;drawOpts()}});
 optsEl.addEventListener('change',e=>{const id=e.target.id.slice(2);if(e.target.checked)picked.add(id);else picked.delete(id);drawOpts();const el=document.getElementById(e.target.id);el&&el.focus()});
+const bizB=[...document.querySelectorAll('#biz button')];
+const BIZ_FORM={cafe:'كافيه',rest:'مطعم',games:'صالة ألعاب',factory:'مصنع',retail:'سوبر ماركت أو محل تجاري',pharmacy:'صيدلية',other:'حاجة تانية'};
+bizB.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.b===biz)return;biz=b.dataset.b;bizB.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  picked.clear();BIZ_DEF[biz].forEach(id=>picked.add(id));
+  document.getElementById('bizn').textContent=biz==='other'?'اختار اللي محتاجه، وقولنا على نشاطك في الفورم تحت ونظبط لك السيستم عليه.':'متعلّم على مثال لـ'+BIZ[biz]+'، غيّر براحتك.';
+  const ft=document.getElementById('f-type');if(ft)ft.value=BIZ_FORM[biz];drawOpts()}));
 drawOpts();
 const slip=document.getElementById('slip');
 
@@ -832,7 +887,7 @@ function sendLead(e,a,p){
 let lastQ=null;
 function formData(){
   const v=id=>document.getElementById(id).value.trim();
-  const ids=['base',...OPTS.filter(o=>picked.has(o.id)).map(o=>o.id)],nm=id=>id==='base'?'الأساس':nameOf(id),q=quoteCalc(ids,branches);
+  const ids=activeIds(),nm=id=>id==='base'?'الأساس':nameOf(id),q=quoteCalc(ids,branches);
   return{src:'form',name:v('f-name'),shop:v('f-shop'),type:v('f-type'),phone:toLatin(v('f-phone')),email:v('f-email'),city:v('f-city'),
     picks:ids.map(nm).join('، '),branches,total:q.total,monthly:q.monthly,offer:offerClaimed()?1:'',hp:v('f-hp')};
 }
