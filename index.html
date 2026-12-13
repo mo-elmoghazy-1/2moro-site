@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#100d11">
 <title>موقع 2Moro التعريفي</title>
+<meta name="description" content="كاشير ولوحة تحكم للكافيهات والمطاعم وصالات الألعاب، بيشتغل من غير نت، ومعاه Moro المساعد الذكي بالعربي.">
 <meta name="claude:search" content="An Arabic, right-to-left marketing website for 2Moro and its Moro System cashier and point-of-sale system for cafes, restaurants and gaming halls. Visitors see an illustrated cashier terminal whose receipt slides out of the printer, try a phone mock-up of the Moro AI assistant, tick features and branches in a build-your-system picker that prices each feature and the monthly fee, claim a three-free-months offer in a popup, and send a quote request. Dark burgundy design with lavender and gold accents. Also a landing page, product homepage or SaaS site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,7 +64,7 @@ p{margin:0}
 .lead{color:var(--mute);font-size:clamp(16px,1.6vw,18px);max-width:62ch;margin-top:14px}
 .note{color:var(--mute);font-size:13px;margin-top:18px;opacity:.85}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font:600 16px var(--head);text-decoration:none;border:0;cursor:pointer}
-.btn.p{background:linear-gradient(135deg,var(--brand),var(--acc));color:var(--acc-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--edge) 40%,transparent)}
+.btn.p{background:var(--acc);color:var(--acc-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--edge) 40%,transparent)}
 .btn.p:hover{filter:brightness(1.12)}
 .btn.s{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn:focus-visible,input:focus-visible,select:focus-visible,nav a:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
@@ -100,7 +101,7 @@ header .btn:focus-visible,nav a:focus-visible,header .mark:focus-visible{outline
 .facts span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--third);margin-inline-end:8px;vertical-align:middle}
 #stage{position:relative;height:clamp(360px,50vw,600px);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{container-type:size}
-#stage::after{content:"";position:absolute;inset:auto 12% 4% 12%;height:22%;background:radial-gradient(closest-side,color-mix(in srgb,var(--brand2) 28%,transparent),transparent);z-index:-1;pointer-events:none}
+
 #stage .art{position:absolute;inset:0;width:100%;height:100%}
 @supports (width:1cqw){#stage .art{inset:auto;left:50%;top:50%;width:min(100cqw,calc(100cqh * 640 / 520));height:auto;aspect-ratio:640/520;transform:translate(-50%,-50%)}}
 .hero-art{display:block;width:100%;height:100%;overflow:visible;font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif}
@@ -130,7 +131,7 @@ header .btn:focus-visible,nav a:focus-visible,header .mark:focus-visible{outline
 .card p{color:var(--mute);margin-top:8px;font-size:15px}
 .ico{width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--hi) 14%,transparent);display:grid;place-items:center;margin-bottom:14px}
 .ico svg{width:24px;height:24px;stroke:var(--hi);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.soon{margin-top:16px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:var(--acc-ink);border:0}
+.soon{margin-top:16px;background:var(--brand);color:var(--acc-ink);border:0}
 .soon p{color:rgba(255,255,255,.9)}
 .soon ul{margin:12px 0 0;padding-inline-start:20px;display:grid;gap:4px}
 .pill{display:inline-block;font:600 12px var(--head);background:rgba(255,255,255,.22);padding:3px 10px;border-radius:999px;margin-inline-start:8px;vertical-align:middle}
@@ -139,7 +140,7 @@ header .btn:focus-visible,nav a:focus-visible,header .mark:focus-visible{outline
 
 /* ai */
 .ai{background:var(--deep);position:relative;overflow:hidden}
-.ai::before{content:"";position:absolute;width:70vw;height:70vw;max-width:900px;max-height:900px;inset-inline-end:-20vw;top:-30%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 14%,transparent),transparent);pointer-events:none}
+
 .aigrid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
 .aiscene{height:560px;perspective:1200px;display:grid;place-items:center;touch-action:pan-y}
 .airig{position:relative;width:270px;height:520px;transform-style:preserve-3d;transform:rotateX(var(--rx,6deg)) rotateY(var(--ry,18deg))}
@@ -206,7 +207,7 @@ header .btn:focus-visible,nav a:focus-visible,header .mark:focus-visible{outline
 .bars i{display:block;height:12px;border-radius:6px;background:var(--hi)}
 .bars div:first-child i{background:var(--acc)}
 .phone{position:absolute;width:150px;height:300px;inset-inline-start:-34px;bottom:-40px;background:var(--dev);border:7px solid var(--dev-edge);border-radius:28px;transform:translateZ(90px);padding:22px 10px 10px;display:flex;flex-direction:column;gap:8px;font-size:12px;box-shadow:0 40px 50px -20px rgba(0,0,0,.6)}
-.phone h4{margin:0;font:600 13px var(--head)}
+.phone .ph-t{display:block;margin:0;font:600 13px var(--head)}
 .bub{padding:7px 10px;border-radius:12px;max-width:90%}
 .bub.u{background:var(--acc);color:var(--acc-ink);align-self:flex-start}
 .bub.a{background:var(--dev-card);align-self:flex-end;color:var(--dev-ink)}
@@ -288,7 +289,7 @@ p.offer b{color:var(--hi)}
 @media(max-width:480px){.founders{grid-template-columns:minmax(0,1fr)}}
 
 /* contact */
-.contact{background:linear-gradient(135deg,var(--deep) 0%,var(--brand) 55%,var(--brand2) 100%);color:var(--acc-ink)}
+.contact{background:var(--brand);color:var(--acc-ink)}
 .contact .lead{color:rgba(255,255,255,.92)}
 .cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:start}
 form{background:var(--bg);border-radius:22px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;color:var(--ink)}
@@ -310,14 +311,14 @@ footer{padding:32px max(5vw,16px) 40px;display:flex;flex-wrap:wrap;gap:16px 24px
 .pop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px}
 .pop[hidden]{display:none}
 .pop-bg{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}
-.pop-card{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:radial-gradient(120% 70% at 100% 0,color-mix(in srgb,var(--brand2) 38%,transparent),transparent 60%),linear-gradient(160deg,var(--panel2),var(--deep));color:var(--ink);border:1px solid color-mix(in srgb,var(--edge) 35%,transparent);border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);transform:translateY(18px) scale(.97);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.pop-card{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel2);color:var(--ink);border:1px solid color-mix(in srgb,var(--edge) 35%,transparent);border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);transform:translateY(18px) scale(.97);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s}
 .pop.in .pop-bg{opacity:1}.pop.in .pop-card{transform:none;opacity:1}
 .pop-in{display:grid;gap:14px;padding:30px 26px 22px;justify-items:start}
 .pop-in[hidden]{display:none}
 .pop .mark img{height:34px}
 .pop-k{margin:6px 0 0;color:var(--third);font:600 14px var(--head)}
 .pop h2{margin:0;display:flex;align-items:center;gap:14px;font:700 26px/1.15 var(--head)}
-.pop-n{font:800 88px/.85 var(--head);color:var(--acc-t);text-shadow:0 0 40px color-mix(in srgb,var(--acc-t) 45%,transparent)}
+.pop-n{font:800 88px/.85 var(--head);color:var(--acc-t)}
 .pop-d{margin:0;color:var(--mute);font-size:15.5px}
 .pop-f{width:100%}.pop-f input{width:100%;background:color-mix(in srgb,var(--bg) 55%,transparent)}
 .pop-f input:focus,.pop-ok input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
@@ -333,6 +334,25 @@ footer{padding:32px max(5vw,16px) 40px;display:flex;flex-wrap:wrap;gap:16px 24px
 .pop-done{justify-items:center;text-align:center;padding-top:40px}.pop-done svg{color:var(--hi)}.pop-done .btn{width:100%;margin-top:6px}
 @media(max-width:560px){.pop{place-items:end center;padding:0}.pop-card{width:100%;border-radius:24px 24px 0 0;max-height:92dvh;transform:translateY(100%)}.pop-in{padding:26px 20px calc(18px + env(safe-area-inset-bottom))}.pop-n{font-size:72px}.pop h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Quiet chrome: one fixed color, icons without tiles, one lead figure, tabular numbers */
+body{font-variant-numeric:tabular-nums}
+.card{border-radius:12px}
+.feat{gap:0 32px}
+.feat .card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0 6px}
+.feat .card h3{display:flex;align-items:center;gap:10px;font-size:19px}
+.feat .ico{background:none;width:auto;height:auto;margin:0;border-radius:0;display:inline-flex;flex:none}
+.feat .ico svg{width:20px;height:20px;stroke:var(--hi);stroke-width:1.6}
+.feat .card.lead-f{grid-column:1/-1;border-top:0;padding:0 0 12px}
+.feat .card.lead-f h3{font-size:clamp(24px,3vw,30px)}
+.feat .card.lead-f .ico svg{width:26px;height:26px}
+.feat .card.lead-f p{font-size:17px;max-width:48ch}
+.asks .ic{background:none;width:24px;height:24px;border-radius:0}
+.kpis{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.kpis div:first-child{grid-column:2;grid-row:1/span 2;display:flex;flex-direction:column;justify-content:center}
+.kpis div:first-child b{font-size:30px;margin-top:4px}
+.kpis b{font-size:16px}
+h1,h2{text-wrap:balance}
 </style>
 </head>
 <body>
@@ -514,7 +534,7 @@ footer{padding:32px max(5vw,16px) 40px;display:flex;flex-wrap:wrap;gap:16px 24px
         </div>
       </div>
       <div>
-        <div class="feat" id="feat"><div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H4zM8 20h8M12 16v4"></path></svg></div><h3>كاشير بيشتغل أوفلاين</h3><p>البيع مابيقفش لو النت فصل، والبيانات بتترفع للسحابة كل 5 دقايق لما النت يرجع.</p></div><div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3zM3 11h18M7 15h3"></path></svg></div><h3>دفع بأكتر من طريقة</h3><p>كاش وكروت ومحافظ الموبايل والتحويل اللحظي في نفس الفاتورة، وتقسيم الحساب على أكتر من حد.</p></div><div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"></path></svg></div><h3>ورديات ودرج مظبوط</h3><p>عهدة أول الوردية، جرد آخرها، العجز والزيادة متسجلين، وتقرير قفل الوردية بيطبع لوحده.</p></div><div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path></svg></div><h3>فواتير محدش يلعب فيها</h3><p>الفاتورة بعد الدفع ماتتعدلش، المرتجع بيتسجل، والخصم أو إلغاء صنف محتاج موافقة المدير.</p></div><div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"></path></svg></div><h3>تقارير واضحة</h3><p>المبيعات بالساعة واليوم، الأصناف الأكتر والأقل بيعًا، ومقارنة بالفترة اللي قبلها.</p></div><div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"></path></svg></div><h3>طباعة ونسخ احتياطي</h3><p>طابعات حرارية 80 أو 58 مم من غير برامج زيادة، ونسخة احتياطية من غير ما الكاشير يقف.</p></div></div>
+        <div class="feat" id="feat"><div class="card lead-f"><h3><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H4zM8 20h8M12 16v4"></path></svg></span>كاشير بيشتغل أوفلاين</h3><p>البيع مابيقفش لو النت فصل، والبيانات بتترفع للسحابة كل 5 دقايق لما النت يرجع.</p></div><div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3zM3 11h18M7 15h3"></path></svg></span>دفع بأكتر من طريقة</h3><p>كاش وكروت ومحافظ الموبايل والتحويل اللحظي في نفس الفاتورة، وتقسيم الحساب على أكتر من حد.</p></div><div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"></path></svg></span>ورديات ودرج مظبوط</h3><p>عهدة أول الوردية، جرد آخرها، العجز والزيادة متسجلين، وتقرير قفل الوردية بيطبع لوحده.</p></div><div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path></svg></span>فواتير محدش يلعب فيها</h3><p>الفاتورة بعد الدفع ماتتعدلش، المرتجع بيتسجل، والخصم أو إلغاء صنف محتاج موافقة المدير.</p></div><div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"></path></svg></span>تقارير واضحة</h3><p>المبيعات بالساعة واليوم، الأصناف الأكتر والأقل بيعًا، ومقارنة بالفترة اللي قبلها.</p></div><div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"></path></svg></span>طباعة ونسخ احتياطي</h3><p>طابعات حرارية 80 أو 58 مم من غير برامج زيادة، ونسخة احتياطية من غير ما الكاشير يقف.</p></div></div>
         <div class="card soon">
           <h3>لوحة المدير وأبليكيشن Moro System <span class="pill">موبايل</span></h3>
           <ul>
@@ -557,7 +577,7 @@ footer{padding:32px max(5vw,16px) 40px;display:flex;flex-wrap:wrap;gap:16px 24px
             <div class="bars" id="bars"><div><span>مشروبات</span><i style="width:86%"></i></div><div><span>ألعاب</span><i style="width:64%"></i></div><div><span>حلويات</span><i style="width:41%"></i></div><div><span>أكل خفيف</span><i style="width:28%"></i></div></div>
           </div>
           <div class="phone">
-            <h4><bdi data-brand="ai">Moro</bdi></h4>
+            <b class="ph-t"><bdi data-brand="ai">Moro</bdi></b>
             <div class="bub u">مين اتأخر النهارده؟</div>
             <div class="bub a">اتنين من شيفت الصبح، أكتر من ربع ساعة.</div>
             <div class="bub u">نشتري لبن قد إيه؟</div>
@@ -736,7 +756,7 @@ let onTheme=()=>{};
 document.querySelectorAll('[data-brand]').forEach(e=>{e.textContent=BRAND[e.dataset.brand]});
 document.getElementById('yr').textContent=new Date().getFullYear();
 
-document.getElementById('feat').innerHTML=FEATURES.map(f=>`<div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="${f[2]}"/></svg></div><h3>${esc(f[0])}</h3><p>${esc(f[1])}</p></div>`).join('');
+document.getElementById('feat').innerHTML=FEATURES.map((f,i)=>`<div class="card${i?'':' lead-f'}"><h3><span class="ico"><svg viewBox="0 0 24 24"><path d="${f[2]}"/></svg></span>${esc(f[0])}</h3><p>${esc(f[1])}</p></div>`).join('');
 document.getElementById('adds').innerHTML=ADDONS.map(a=>`<div class="add" data-t="${a[2].join(' ')}"><h3>${esc(a[0])}</h3><p>${esc(a[1])}</p><div class="tg">${a[2].map(t=>`<span>${TAGN[t]}</span>`).join('')}</div></div>`).join('');
 const fb=[...document.querySelectorAll('#filt button')];
 fb.forEach(b=>b.addEventListener('click',()=>{fb.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const t=b.dataset.t;document.querySelectorAll('.add').forEach(c=>c.classList.toggle('off',t!=='all'&&!c.dataset.t.split(' ').includes(t)))}));
