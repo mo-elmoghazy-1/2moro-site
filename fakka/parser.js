@@ -204,7 +204,7 @@
   // أسئلة: "باقي كام" "صرفت كام النهارده" "صرفت كام على الاكل الشهر ده"
   function parseQuery(text) {
     const n = norm(text);
-    const asks = /كام|قد ايه|اد ايه|\?|؟|ملخص|احصائيات/.test(n) || /^(باقي|الباقي|رصيدي|معايا)/.test(n);
+    const asks = /كام|قد ايه|اد ايه|\?|؟|ملخص|تقرير|احصائيات/.test(n) || /^(باقي|الباقي|رصيدي|معايا)/.test(n);
     if (!asks) return null;
     let period = 'cycle';
     if (/النهارده|انهارده|اليوم/.test(n)) period = 'today';
@@ -212,6 +212,7 @@
     else if (/الاسبوع|اسبوع|الجمعه دي/.test(n)) period = 'week';
     else if (/الشهر|شهر/.test(n)) period = 'cycle';
     let kind = 'spent';
+    if (/تقرير|ملخص/.test(n)) return { type: 'query', kind: 'report', period: period === 'cycle' && !/الشهر|شهر/.test(n) ? (/الاسبوع|اسبوع/.test(n) ? 'week' : 'today') : period, cat: null };
     if (/باقي|الباقي|رصيد|معايا|فاضل/.test(n)) kind = 'left';
     if (/قبضت|دخل|جالي/.test(n)) kind = 'income';
     const words = tokenize(text);

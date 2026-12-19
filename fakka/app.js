@@ -21,6 +21,8 @@ const IC = {
   shirt:'<path d="M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0z"/>', ticket:'<path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
   gift:'<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/>', hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 12V6.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 15a1.6 1.6 0 0 1 2.6-1.8L8 15"/>',
   swap:'<path d="M7 4l-4 4 4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>', brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>', dots:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+  report:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-4"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   coins:'<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.7-2.7-3-6-3"/>', up:'<path d="M12 19V5M5 12l7-7 7 7"/>'
 };
@@ -203,6 +205,11 @@ function handle(text) {
     fly(); countTo(before, after);
     return refresh();
   }
+  if (r.type === 'query' && r.kind === 'report') {
+    const k = r.period === 'cycle' ? 'month' : r.period === 'yesterday' ? 'today' : r.period;
+    push(botSay({ html: `فتحتلك ${k === 'today' ? 'ملخص النهارده' : k === 'week' ? 'تقرير الأسبوع' : 'تقرير الشهر'}. تقدر تشاركه صورة من تحت.` }));
+    return setTimeout(() => REP.open(k), 350);
+  }
   if (r.type === 'query') return push(botSay({ html: answer(r) }));
   push(botSay({ html: `مش لاقي مبلغ في الرسالة دي. اكتب الحاجة والرقم، زي:\n«مواصلات 20» أو «قبضت 1500»` }));
 }
@@ -367,7 +374,7 @@ function countTo(from, to) {
 }
 
 /* ---------- التنقل ---------- */
-let view = 'chat';
+let view = 'chat', catP = 'cycle';
 function go(v) {
   view = v;
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
@@ -392,14 +399,15 @@ function tankSVG(level) {
 }
 function renderDash() {
   const v = $('#v-dash'), c = cycle(), bal = balance(), up = upcoming(), upT = up.reduce((x, u) => x + u.amount, 0);
-  const sp = spent(c.s, c.e), inc = income(c.s, c.e), b = S.settings.budget;
+  const sp = spent(c.s, c.e), inc = income(c.s, c.e), b = S.settings.budget, t0 = dayStart(Date.now());
   // الخزان: اللي باقي مقارنة باللي كان معاك أول الشهر
   const level = bal <= 0 ? 0 : bal / Math.max(1, bal + sp);
-  const t0 = dayStart(Date.now());
   const days = [...Array(14)].map((_, i) => { const a = new Date(+t0 - (13 - i) * 864e5); return { a, v: spent(a, new Date(+a + 864e5)) }; });
   const mx = Math.max(1, ...days.map(d => d.v));
-  const by = {}; live().filter(e => e.type === 'expense' && inRange(e, c.s, c.e)).forEach(e => by[e.cat] = (by[e.cat] || 0) + e.amount);
-  const cats = Object.entries(by).sort((x, y) => y[1] - x[1]);
+  const pa = catP === 'week' ? new Date(+t0 - 6 * 864e5) : catP === 'all' ? new Date(0) : c.s, pb = catP === 'cycle' ? c.e : new Date(+t0 + 864e5);
+  const by = {}; live().filter(e => e.type === 'expense' && inRange(e, pa, pb)).forEach(e => by[e.cat] = (by[e.cat] || 0) + e.amount);
+  const cats = Object.entries(by).sort((x, y) => y[1] - x[1]), catTot = cats.reduce((x, y) => x + y[1], 0);
+  const todayE = live().filter(e => e.type === 'expense' && inRange(e, t0, new Date(+t0 + 864e5))).sort((a, b) => b.ts - a.ts), todayT = todayE.reduce((x, e) => x + e.amount, 0);
   const cmax = Math.max(1, ...cats.map(x => x[1]));
   const recent = [...live()].sort((a, b) => b.ts - a.ts).slice(0, 6);
   const hide = S.settings.hide;
@@ -418,11 +426,17 @@ function renderDash() {
     <div class="card kpi"><small>دخلك الشهر ده</small><b style="color:var(--ok)">${money(inc)}</b><div class="d">${inc ? 'مرتب وشغل وجمعيات' : 'اكتب «قبضت» والمبلغ'}</div></div>
   </div>
   ${up.length ? `<h2>جاي قريب <button data-go="fixed">الثابت</button></h2><div class="upc">${up.map(u => `<div class="card"><small>${u.d < dayStart(Date.now()) ? 'ميعاده كان ' : ''}${u.d.getDate()} ${MONTHS[u.d.getMonth()]}</small><b>${esc(u.name)}</b>${money(u.amount)}</div>`).join('')}</div>` : ''}
-  <h2>رايحة فين الفلوس</h2>
-  <div class="card cats">${cats.length ? cats.map(([id, val]) => { const cc = CAT(id), cb = S.settings.catBudgets[id];
+  <h2>النهارده <button data-rep="today">الملخص</button></h2>
+  <div class="card today"><div class="tt"><small>صرفت النهارده</small><b>${money(todayT)}</b></div>
+    ${todayE.length ? `<div class="tchips">${todayE.slice(0, 6).map(e => `<button data-edit="${e.id}"><i style="background:${CAT(e.cat).color}"></i>${esc(e.note)} <span class="num m">${NF.format(e.amount)}</span></button>`).join('')}${todayE.length > 6 ? `<span class="more">+${todayE.length - 6}</span>` : ''}</div>` : '<div class="note" style="margin:6px 0 0">لسه ما سجلتش حاجة النهارده.</div>'}</div>
+  <div class="reps"><button data-rep="today">${ic('report')}<span>ملخص<br>النهارده</span></button><button data-rep="week">${ic('report')}<span>تقرير<br>الأسبوع</span></button><button data-rep="month">${ic('report')}<span>تقرير<br>الشهر</span></button></div>
+  <h2>صرفت على كل قسم</h2>
+  <div class="seg seg3" id="catSeg"><button data-p="week" class="${catP === 'week' ? 'on' : ''}">الأسبوع</button><button data-p="cycle" class="${catP === 'cycle' ? 'on' : ''}">الشهر ده</button><button data-p="all" class="${catP === 'all' ? 'on' : ''}">من الأول</button></div>
+  <div class="card cats" style="margin-top:10px">${cats.length ? cats.map(([id, val]) => { const cc = CAT(id), cb = catP === 'cycle' && S.settings.catBudgets[id];
       return `<button class="crow" data-cat="${id}"><span class="ico" style="background:${cc.color}">${ic(cc.icon)}</span>
-      <span><span class="nm">${esc(cc.name)} <em>${Math.round(val / sp * 100)}%${cb ? ` · الحد ${NF.format(cb)}` : ''}</em></span><span class="bar ${cb && val > cb ? 'over' : ''}"><i data-w="${val / cmax * 100}" style="background:${cc.color}"></i></span></span>
-      <span class="v">${money(val)}</span></button>`; }).join('') : '<div class="empty">لسه مفيش مصاريف الشهر ده. سجّل أول حاجة من الشات.</div>'}</div>
+      <span><span class="nm">${esc(cc.name)} <em>${Math.round(val / catTot * 100)}%${cb ? ` · الحد ${NF.format(cb)}` : ''}</em></span><span class="bar ${cb && val > cb ? 'over' : ''}"><i data-w="${val / cmax * 100}" style="background:${cc.color}"></i></span></span>
+      <span class="v">${money(val)}</span></button>`; }).join('') : '<div class="empty">مفيش مصاريف في الفترة دي. سجّل من الشات.</div>'}</div>
+  ${cats.length ? `<p class="note">الإجمالي ${money(catTot)} جنيه</p>` : ''}
   <h2>آخر أسبوعين</h2>
   <div class="card"><div class="spark">${days.map((d, i) => `<div><i class="${i === 13 ? 't' : d.v ? 'has' : ''}" data-h="${d.v / mx * 100}" title="${NF.format(d.v)}"></i><small>${i % 2 === 1 ? d.a.getDate() : ''}</small></div>`).join('')}</div>
   <div class="note" style="margin:10px 0 0">أكبر يوم: ${money(mx === 1 && !days.some(d => d.v) ? 0 : mx)} جنيه · متوسط اليوم ${money(Math.round(days.reduce((x, d) => x + d.v, 0) / 14))}</div></div>
@@ -437,6 +451,8 @@ function renderDash() {
 $('#v-dash').addEventListener('click', e => {
   if (e.target.closest('#hideBtn')) { S.settings.hide = !S.settings.hide; save(); applyHide(); return renderDash(); }
   if (e.target.closest('#allBtn')) return history();
+  const rp = e.target.closest('[data-rep]'); if (rp) return REP.open(rp.dataset.rep);
+  const sg = e.target.closest('#catSeg [data-p]'); if (sg) { catP = sg.dataset.p; return renderDash(); }
   const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
   const c = e.target.closest('[data-cat]'); if (c) return history(c.dataset.cat);
   const ed = e.target.closest('[data-edit]'); if (ed) editEntry(ed.dataset.edit);
@@ -705,6 +721,7 @@ function refresh(anim) {
 function refreshAll(withLog) { if (withLog) renderLog(); else renderLog(); refresh(); if (view === 'set') renderSet(); renderChips(); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { const n = S.entries.length; autoLog(); if (S.entries.length !== n) { save(); refreshAll(); } greet(); } });
 
+const REP = window.FakkaReports({ live, CAT, catIco, cycle, dayStart, MONTHS, DAYS, NF, esc, money, ic, sheet, toast, S: () => S });
 function boot() {
   if (!S.msgs.length) {
     botSay({ html: `أهلاً${S.name ? ' يا ' + esc(S.name) : ''}، أنا <b>فكّة</b>، دفتر فلوسك.\n\nإنت بتكتب أو بتقول اللي صرفته بالمصري، وأنا بوزعه على الأقسام وأقولك باقي معاك كام. كله على موبايلك، مفيش حساب ولا سيرفر.\n\n${S.name ? 'نبدأ: معاك كام فلوس دلوقتي؟ اكتب الرقم بس.' : 'نبدأ: اسمك إيه؟'}` });
