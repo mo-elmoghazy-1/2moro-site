@@ -356,7 +356,7 @@ function renderDash() {
       ${b > 0 ? `<div class="bar ${sp > b ? 'over' : ''}"><i data-w="${Math.min(100, sp / b * 100)}"></i></div><div class="d">من ميزانية ${NF.format(b)}</div>` : `<div class="d">من ${c.s.getDate()} ${MONTHS[c.s.getMonth()]} · فاضل ${c.left} يوم</div>`}</div>
     <div class="card kpi"><small>دخلك الشهر ده</small><b style="color:var(--ok)">${money(inc)}</b><div class="d">${inc ? 'مرتب وشغل وجمعيات' : 'اكتب «قبضت» والمبلغ'}</div></div>
   </div>
-  ${up.length ? `<h2>جاي قريب <button data-go="fixed">الثابت</button></h2><div class="upc">${up.map(u => `<div class="card"><small>${u.d.getDate()} ${MONTHS[u.d.getMonth()]}</small><b>${esc(u.name)}</b>${money(u.amount)}</div>`).join('')}</div>` : ''}
+  ${up.length ? `<h2>جاي قريب <button data-go="fixed">الثابت</button></h2><div class="upc">${up.map(u => `<div class="card"><small>${u.d < dayStart(Date.now()) ? 'ميعاده كان ' : ''}${u.d.getDate()} ${MONTHS[u.d.getMonth()]}</small><b>${esc(u.name)}</b>${money(u.amount)}</div>`).join('')}</div>` : ''}
   <h2>رايحة فين الفلوس</h2>
   <div class="card cats">${cats.length ? cats.map(([id, val]) => { const cc = CAT(id), cb = S.settings.catBudgets[id];
       return `<button class="crow" data-cat="${id}"><span class="ico" style="background:${cc.color}">${ic(cc.icon)}</span>
