@@ -21,6 +21,7 @@ const IC = {
   shirt:'<path d="M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0z"/>', ticket:'<path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
   gift:'<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/>', hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 12V6.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 15a1.6 1.6 0 0 1 2.6-1.8L8 15"/>',
   swap:'<path d="M7 4l-4 4 4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>', brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>', dots:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   coins:'<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.7-2.7-3-6-3"/>', up:'<path d="M12 19V5M5 12l7-7 7 7"/>'
 };
 const ic = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || IC.dots}</svg>`;
@@ -29,7 +30,7 @@ $('#send').innerHTML = ic('send'); $('#shX').innerHTML = ic('x');
 
 /* ---------- البيانات ---------- */
 const KEY = 'fakka.v1';
-const fresh = () => ({ v: 1, name: 'محمد', start: null, entries: [], msgs: [], learned: {}, gameyas: [], subs: [],
+const fresh = () => ({ v: 1, name: '', start: null, entries: [], msgs: [], learned: {}, gameyas: [], subs: [],
   settings: { cycleDay: 1, budget: 0, hide: false, catBudgets: {} } });
 let S, canStore = true;
 try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { canStore = false; }
@@ -171,6 +172,12 @@ function push(m) {
 
 function handle(text) {
   const me = meSay(text); push(me);
+  // أول مرة: الاسم
+  if (!S.name) {
+    S.name = text.replace(/^(انا|اسمي|أنا)\s+/, '').trim().split(/\s+/).slice(0, 2).join(' ').slice(0, 24);
+    push(botSay({ html: `أهلاً يا <b>${esc(S.name)}</b>.\n\nمعاك كام فلوس دلوقتي؟ اكتب الرقم بس، مثلاً 4500` }));
+    renderChips(); return refresh();
+  }
   const r = P.parseMessage(text, S.learned);
   // أول مرة: رقم لوحده = الرصيد اللي معاك
   if (!S.start) {
@@ -260,20 +267,74 @@ function unlinkGameya(e) { if (e.ref) { const g = S.gameyas.find(g => g.id === e
 
 /* composer */
 const inp = $('#inp'), send = $('#send');
-const grow = () => { inp.style.height = 'auto'; inp.style.height = Math.min(120, inp.scrollHeight) + 'px'; send.disabled = !inp.value.trim(); };
+/* ---------- الصوت ---------- */
+const NATIVE = !!window.Capacitor?.isNativePlatform?.();
+const SRN = NATIVE ? window.Capacitor?.Plugins?.SpeechRecognition : null;
+const WSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const VOICE = !!(SRN || WSR);
+let listening = false, wrec = null, vDone = false, vHandles = [];
+function voiceUI(on) {
+  listening = on;
+  send.classList.toggle('rec', on); inp.classList.toggle('rec', on); $('#vbars').classList.toggle('on', on);
+  grow();
+}
+async function startVoice() {
+  vDone = false;
+  if (SRN) {
+    try {
+      let p = await SRN.checkPermissions();
+      if (p.speechRecognition !== 'granted') p = await SRN.requestPermissions();
+      if (p.speechRecognition !== 'granted') return toast('محتاج إذن المايك من إعدادات الموبايل');
+      const a = await SRN.available();
+      if (!a.available) return toast('التعرف على الصوت مش متاح. نزّل أو حدّث تطبيق Google');
+      vHandles.forEach(h => h.remove?.()); vHandles = [];
+      vHandles.push(await SRN.addListener('partialResults', d => { if (d.matches?.[0]) { inp.value = d.matches[0]; grow(); } }));
+      vHandles.push(await SRN.addListener('listeningState', d => { if (d.status === 'stopped') finishVoice(); }));
+      inp.value = ''; voiceUI(true);
+      await SRN.start({ language: 'ar-EG', maxResults: 1, partialResults: true, popup: false });
+    } catch (e) { voiceUI(false); toast('مسمعتش كويس، جرّب تاني'); }
+    return;
+  }
+  try {
+    wrec = new WSR(); wrec.lang = 'ar-EG'; wrec.interimResults = true; wrec.continuous = false; wrec.maxAlternatives = 1;
+    wrec.onresult = ev => { inp.value = [...ev.results].map(r => r[0].transcript).join(' '); grow(); };
+    wrec.onerror = ev => { if (ev.error === 'not-allowed') toast('محتاج إذن المايك'); };
+    wrec.onend = finishVoice;
+    inp.value = ''; voiceUI(true); wrec.start();
+  } catch (e) { voiceUI(false); toast('الصوت مش شغال هنا'); }
+}
+function stopVoice() { try { SRN ? SRN.stop() : wrec?.stop(); } catch (e) {} setTimeout(finishVoice, 1200); }
+function finishVoice() {
+  if (vDone) return; vDone = true;
+  voiceUI(false);
+  const v = inp.value.trim();
+  if (v) setTimeout(() => $('#form').requestSubmit(), 250); else toast('مسمعتش حاجة، جرّب تاني');
+}
+const grow = () => {
+  inp.style.height = 'auto'; inp.style.height = Math.min(120, inp.scrollHeight) + 'px';
+  const has = !!inp.value.trim(), mic = VOICE && (!has || listening);
+  send.disabled = !has && !VOICE;
+  send.classList.toggle('mic', mic);
+  send.innerHTML = ic(listening ? 'x' : mic ? 'mic' : 'send');
+  send.setAttribute('aria-label', listening ? 'وقّف التسجيل' : mic ? 'سجّل بصوتك' : 'سجّل');
+};
 inp.addEventListener('input', grow);
-inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#form').requestSubmit(); } });
+inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (inp.value.trim()) $('#form').requestSubmit(); } });
 inp.addEventListener('focus', () => matchMedia('(max-width:700px)').matches && document.body.classList.add('typing'));
 inp.addEventListener('blur', () => setTimeout(() => document.body.classList.remove('typing'), 120));
 $('#form').addEventListener('submit', e => {
   e.preventDefault();
+  if (e.submitter === send || !e.submitter) {
+    if (listening) return stopVoice();
+    if (!inp.value.trim() && VOICE) return startVoice();
+  }
   const v = inp.value.trim(); if (!v) return;
   inp.value = ''; grow(); handle(v); renderChips();
 });
 function renderChips() {
   const recent = [];
   [...live()].reverse().forEach(e => { if (e.type === 'expense' && e.src === 'chat' && !recent.includes(e.note) && recent.length < 5) recent.push(e.note); });
-  const base = S.start ? ['باقي كام؟', 'صرفت كام النهارده؟', ...recent.map(n => n + ' '), 'قبضت '] : ['1000', '2500', '5000'];
+  const base = !S.name ? [] : S.start ? ['باقي كام؟', 'صرفت كام النهارده؟', ...recent.map(n => n + ' '), 'قبضت '] : ['1000', '2500', '5000'];
   $('#chips').innerHTML = base.map(c => `<button class="chip" type="button" data-c="${esc(c)}">${esc(c.trim())}</button>`).join('');
 }
 $('#chips').addEventListener('click', e => {
@@ -434,11 +495,11 @@ function renderSet() {
     <div class="li"><span class="k">الكلمات اللي اتعلمتها<small>${Object.keys(S.learned).length} كلمة بتصنفها على طريقتك</small></span><button class="btn" id="sLearn">عرض</button></div>
     <div class="li"><span class="k">امسح كل حاجة</span><button class="btn dan" id="sWipe">${ic('trash')} امسح</button></div>
   </div>
-  <p class="note">فكّة · نسخة 1 · بيشتغل من غير نت بعد أول فتحة</p>`;
+  <div class="credit"><span class="logo" aria-hidden="true"><i></i></span><div><b>Powered by Mohamed Elmoghazy</b><small>فكّة من تصميم وتطوير محمد المغازي · نسخة 1</small></div></div>`;
 }
 $('#v-set').addEventListener('change', e => {
   const id = e.target.id, s = S.settings;
-  if (id === 'sName') { S.name = e.target.value.trim() || 'محمد'; refresh(); }
+  if (id === 'sName') { S.name = e.target.value.trim().slice(0, 24); refresh(); }
   if (id === 'sDay') s.cycleDay = Math.min(28, Math.max(1, +e.target.value || 1));
   if (id === 'sBud') s.budget = Math.max(0, +e.target.value || 0);
   if (id === 'sHide') { s.hide = e.target.checked; applyHide(); }
@@ -630,7 +691,7 @@ let tt;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2000); }
 function greet() {
   const h = new Date().getHours();
-  $('#hi').textContent = `${h < 12 ? 'صباح الخير' : h < 18 ? 'أهلاً' : 'مساء الخير'} يا ${S.name}`;
+  $('#hi').textContent = `${h < 12 ? 'صباح الخير' : h < 18 ? 'أهلاً' : 'مساء الخير'}${S.name ? ' يا ' + S.name : ''}`;
   const c = cycle();
   $('#hiSub').textContent = S.start ? `فاضل ${c.left} يوم على يوم القبض` : 'دفترك الشخصي';
 }
@@ -646,14 +707,27 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { co
 
 function boot() {
   if (!S.msgs.length) {
-    botSay({ html: `أهلاً يا ${esc(S.name)}، أنا <b>فكّة</b>، دفتر فلوسك.\n\nإنت بتكتب اللي صرفته بالمصري، وأنا بوزعه على الأقسام وأقولك باقي معاك كام. كله على موبايلك، مفيش حساب ولا سيرفر.\n\nنبدأ: معاك كام فلوس دلوقتي؟ اكتب الرقم بس.` });
+    botSay({ html: `أهلاً${S.name ? ' يا ' + esc(S.name) : ''}، أنا <b>فكّة</b>، دفتر فلوسك.\n\nإنت بتكتب أو بتقول اللي صرفته بالمصري، وأنا بوزعه على الأقسام وأقولك باقي معاك كام. كله على موبايلك، مفيش حساب ولا سيرفر.\n\n${S.name ? 'نبدأ: معاك كام فلوس دلوقتي؟ اكتب الرقم بس.' : 'نبدأ: اسمك إيه؟'}` });
   }
   autoLog(); save();
-  shownBal = null; renderLog(); refresh(); renderChips(); go(view);
+  shownBal = null; renderLog(); refresh(); renderChips(); grow(); go(view);
   if (!canStore) setTimeout(() => toast('المتصفح هنا مش سامح بالحفظ'), 800);
 }
 boot();
 
 /* PWA: يشتغل من غير نت ويتثبت على الشاشة الرئيسية */
-try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.host)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+try { if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.host)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+
+/* أندرويد: زرار الرجوع ولون شريط الحالة */
+if (NATIVE) {
+  const A = window.Capacitor.Plugins.App, SB = window.Capacitor.Plugins.StatusBar;
+  A?.addListener('backButton', () => {
+    if (listening) return stopVoice();
+    if ($('#sheet').classList.contains('on')) return closeSheet();
+    if (view !== 'chat') return go('chat');
+    A.exitApp();
+  });
+  const paint = () => { const d = matchMedia('(prefers-color-scheme: dark)').matches; try { SB?.setBackgroundColor({ color: d ? '#0D0E10' : '#EEEDE8' }); SB?.setStyle({ style: d ? 'DARK' : 'LIGHT' }); } catch (e) {} };
+  paint(); matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', paint);
+}
 }
