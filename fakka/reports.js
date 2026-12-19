@@ -62,7 +62,7 @@ window.FakkaReports = function (ctx) {
     try { await document.fonts.ready; } catch (e) {}
     const W = 1080, P = 72, F = '"Readex Pro", sans-serif';
     const showDays = R.kind !== 'today' && R.spent, nCats = Math.min(8, R.cats.length), nTop = Math.min(R.kind === 'today' ? 10 : 5, R.top.length);
-    let H = 760 + (R.tip ? 150 : 0) + (showDays ? 420 : 0) + (nCats ? 130 + nCats * 92 : 0) + (nTop ? 130 + nTop * 96 : 0) + 160;
+    const H = 4200;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const c = cv.getContext('2d');
     const t = (s, x, y, size, color, w = 400, align = 'right', dir = 'rtl') => { c.font = `${w} ${size}px ${F}`; c.fillStyle = color; c.textAlign = align; c.direction = dir; c.fillText(s, x, y); };
@@ -142,9 +142,12 @@ window.FakkaReports = function (ctx) {
       });
       y += ch + 40;
     }
-    t('Powered by Mohamed Elmoghazy', W / 2, H - 70, 26, '#5E6168', 500, 'center', 'ltr');
-    t('فكّة · دفتر فلوسك', W / 2, H - 110, 24, '#8A8F98', 400, 'center');
-    return cv;
+    y += 30;
+    t('فكّة · دفتر فلوسك', W / 2, y + 20, 24, '#8A8F98', 400, 'center');
+    t('Powered by Mohamed Elmoghazy', W / 2, y + 62, 26, '#5E6168', 500, 'center', 'ltr');
+    const out = document.createElement('canvas'); out.width = W; out.height = Math.min(H, y + 120);
+    out.getContext('2d').drawImage(cv, 0, 0);
+    return out;
   }
 
   async function share(R) {
