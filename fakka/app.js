@@ -667,6 +667,14 @@ function learned() {
   });
 }
 function download(name, text, type) {
+  // على أندرويد: نحفظ الملف ونفتح قايمة المشاركة (درايف، واتساب، الملفات…)
+  const Cap = window.Capacitor?.Plugins;
+  if (NATIVE && Cap?.Filesystem && Cap?.Share) {
+    Cap.Filesystem.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' })
+      .then(f => Cap.Share.share({ title: name, files: [f.uri], dialogTitle: 'احفظ الملف أو ابعته' }))
+      .catch(e => { if (!/cancel/i.test(String(e?.message))) toast('مقدرتش أفتح المشاركة، انسخ النص بدالها'); });
+    return;
+  }
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); } catch (e) {}
 }
 function exportData() {
