@@ -1,6 +1,6 @@
 // فكّة: يخزن ملفات التطبيق عشان يفتح من غير نت. البيانات نفسها في localStorage مش هنا.
-const C = 'fakka-v8';
-const FILES = ['./', 'index.html', 'app.js?v=8', 'parser.js?v=8', 'reports.js?v=8', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'fonts/readex-arabic.woff2', 'fonts/readex-latin.woff2', 'fonts/readex-latin-ext.woff2'];
+const C = 'fakka-v9';
+const FILES = ['./', 'index.html', 'app.js?v=9', 'parser.js?v=9', 'reports.js?v=9', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'fonts/readex-arabic.woff2', 'fonts/readex-latin.woff2', 'fonts/readex-latin-ext.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

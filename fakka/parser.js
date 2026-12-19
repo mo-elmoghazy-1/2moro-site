@@ -152,7 +152,7 @@
   }
 
   function cleanWords(words) {
-    return words.filter(w => !FILLER.has(w) && !/^[,،+\-.]+$/.test(w));
+    return words.filter(w => !FILLER.has(w) && !(w[0] === 'و' && FILLER.has(w.slice(1))) && !/^[,،+\-.]+$/.test(w));
   }
 
   function splitParts(text) {
@@ -274,7 +274,7 @@
     const out = items.map(it => {
       const words = it.words.concat(it.extra);
       const income = isIncome(words) || (msgIncome && items.length === 1);
-      const clean = cleanWords(words).filter(w => !INCOME_VERBS.includes(w));
+      const clean = cleanWords(words).filter(w => !INCOME_VERBS.includes(w) && !INCOME_VERBS.includes(w.replace(/^و/, '')));
       let cat;
       if (income) cat = matchCat(clean, INCOME_CATS, null) || 'other_in';
       else cat = matchCat(clean, CATS, learned) || 'other';
