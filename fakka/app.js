@@ -492,7 +492,9 @@ $('#v-fixed').addEventListener('click', e => {
 /* ---------- الإعدادات ---------- */
 function renderSet() {
   const s = S.settings;
-  $('#v-set').innerHTML = `${updHTML()}
+  const iosHint = !NATIVE && /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone
+    ? `<div class="privacy" style="margin-bottom:10px"><span class="shield">${ic('plus')}</span><div><b>خليه أبليكيشن على الآيفون</b><small>من Safari دوس على زرار المشاركة تحت، واختار «إضافة إلى الشاشة الرئيسية». هيفتح لوحده زي أي أبليكيشن.</small></div></div>` : '';
+  $('#v-set').innerHTML = `${updHTML()}${iosHint}
   <div class="privacy"><span class="shield">${ic('shield')}</span><div><b>فلوسك ما بتطلعش من موبايلك</b><small>مفيش حساب ولا سيرفر ولا ربط ببنك. كل حاجة متخزنة على الجهاز ده بس، فاعمل نسخة احتياطية كل فترة.${canStore ? '' : ' تنبيه: المتصفح هنا مش سامح بالحفظ، البيانات هتروح لو قفلت الصفحة.'}</small></div></div>
   <h2>حسابك</h2>
   <div class="card set">
