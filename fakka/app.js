@@ -411,7 +411,7 @@ function renderDash() {
   const cmax = Math.max(1, ...cats.map(x => x[1]));
   const recent = [...live()].sort((a, b) => b.ts - a.ts).slice(0, 6);
   const hide = S.settings.hide;
-  v.innerHTML = `
+  v.innerHTML = `${updHTML()}
   <div class="tank ${bal < 0 || (S.start && bal < (S.start.amount || 0) * .1) ? 'low' : ''}">${tankSVG(level)}
     <div class="lab">باقي معاك <button id="hideBtn" aria-label="${hide ? 'اظهر الأرقام' : 'اخفي الأرقام'}">${ic(hide ? 'eyeoff' : 'eye')}</button></div>
     <div class="amt">${money(bal)}<small>جنيه</small></div>
@@ -492,7 +492,7 @@ $('#v-fixed').addEventListener('click', e => {
 /* ---------- الإعدادات ---------- */
 function renderSet() {
   const s = S.settings;
-  $('#v-set').innerHTML = `
+  $('#v-set').innerHTML = `${updHTML()}
   <div class="privacy"><span class="shield">${ic('shield')}</span><div><b>فلوسك ما بتطلعش من موبايلك</b><small>مفيش حساب ولا سيرفر ولا ربط ببنك. كل حاجة متخزنة على الجهاز ده بس، فاعمل نسخة احتياطية كل فترة.${canStore ? '' : ' تنبيه: المتصفح هنا مش سامح بالحفظ، البيانات هتروح لو قفلت الصفحة.'}</small></div></div>
   <h2>حسابك</h2>
   <div class="card set">
@@ -511,7 +511,7 @@ function renderSet() {
     <div class="li"><span class="k">الكلمات اللي اتعلمتها<small>${Object.keys(S.learned).length} كلمة بتصنفها على طريقتك</small></span><button class="btn" id="sLearn">عرض</button></div>
     <div class="li"><span class="k">امسح كل حاجة</span><button class="btn dan" id="sWipe">${ic('trash')} امسح</button></div>
   </div>
-  <div class="credit"><span class="logo" aria-hidden="true"><i></i></span><div><b>Powered by Mohamed Elmoghazy</b><small>فكّة من تصميم وتطوير محمد المغازي · نسخة 1</small></div></div>`;
+  <div class="credit"><span class="logo" aria-hidden="true"><i></i></span><div><b>Powered by Mohamed Elmoghazy</b><small>فكّة من تصميم وتطوير محمد المغازي · نسخة ${window.FAKKA_BUILD ? '1.' + window.FAKKA_BUILD : 'ويب'}</small></div></div>`;
 }
 $('#v-set').addEventListener('change', e => {
   const id = e.target.id, s = S.settings;
@@ -742,6 +742,25 @@ boot();
 
 /* PWA: يشتغل من غير نت ويتثبت على الشاشة الرئيسية */
 try { if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.host)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+
+/* نسخة جديدة؟ بيقرا رقم النسخة بس من الموقع، ومفيش أي بيانات بتطلع */
+const SITE = 'https://mo-elmoghazy-1.github.io/2moro-site/fakka/';
+var newer = null;
+async function checkUpdate() {
+  if (!NATIVE || !navigator.onLine) return;
+  try {
+    const r = await fetch(SITE + 'version.json?t=' + Date.now(), { cache: 'no-store' });
+    const v = await r.json();
+    if (+v.build > (window.FAKKA_BUILD || 0) && /^[a-z0-9.-]+\.apk$/i.test(v.apk || '')) {
+      newer = { build: +v.build, url: SITE + v.apk };
+      if (view === 'dash') renderDash(); if (view === 'set') renderSet();
+      toast('فيه نسخة جديدة من فكّة، هتلاقيها في الإعدادات');
+    }
+  } catch (e) {}
+}
+function updHTML() { return newer ? `<button class="upd" id="updBtn">${ic('download')}<span class="sp"><b>فيه نسخة جديدة من فكّة</b><small>نزّلها وثبّتها فوق القديمة، بياناتك مش هتتمسح</small></span></button>` : ''; }
+document.addEventListener('click', e => { if (e.target.closest('#updBtn') && newer) location.href = newer.url; });
+setTimeout(checkUpdate, 2500);
 
 /* أندرويد: زرار الرجوع ولون شريط الحالة */
 if (NATIVE) {

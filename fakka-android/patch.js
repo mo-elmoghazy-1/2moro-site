@@ -23,4 +23,9 @@ const bg = path.join(app, 'build.gradle');
 let g = fs.readFileSync(bg, 'utf8');
 g = g.replace(/versionCode \d+/, `versionCode ${run}`).replace(/versionName "[^"]*"/, `versionName "1.${run}"`);
 fs.writeFileSync(bg, g);
+// أندرويد 7 وأحدث (التوقيع v2)
+const vg = path.join(__dirname, 'android', 'variables.gradle');
+fs.writeFileSync(vg, fs.readFileSync(vg, 'utf8').replace(/minSdkVersion = \d+/, 'minSdkVersion = 24'));
+// رقم النسخة جوه الأبليكيشن عشان يعرف لو فيه نسخة أحدث على الموقع
+fs.writeFileSync(path.join(app, 'src', 'main', 'assets', 'public', 'version.js'), `window.FAKKA_BUILD = ${Number(run) || 0};\n`);
 console.log('patched, version', run);

@@ -5,9 +5,11 @@ on:
     branches: [main]
     paths:
       - 'fakka/**'
-      - '!fakka/fakka.apk'
       - 'fakka-android/**'
       - '.github/workflows/fakka-apk.yml'
+      - '!fakka/fakka.apk'
+      - '!fakka/version.json'
+      - '!fakka-android/out/**'
   workflow_dispatch:
 
 permissions:
@@ -44,27 +46,24 @@ jobs:
       - name: Build the APK
         working-directory: fakka-android/android
         run: |
-          mkdir -p ~/.android
-          cp ../debug.keystore ~/.android/debug.keystore
           chmod +x gradlew
           # Maven Central sometimes answers "too many requests": try again a few times
           for i in 1 2 3 4; do
-            ./gradlew assembleDebug --no-daemon && break
+            ./gradlew assembleRelease --no-daemon && break
             if [ "$i" = 4 ]; then exit 1; fi
             echo "retrying in $((i*45))s"; sleep $((i*45))
           done
 
-      - name: Put the APK on the site
+      # The release APK is left unsigned here: it gets signed with the owner's private key,
+      # which is never stored in this public repo, and only the signed copy goes to fakka/fakka.apk.
+      - name: Keep the unsigned APK for signing
         run: |
-          cp fakka-android/android/app/build/outputs/apk/debug/app-debug.apk fakka/fakka.apk
+          mkdir -p fakka-android/out
+          cp fakka-android/android/app/build/outputs/apk/release/app-release-unsigned.apk fakka-android/out/fakka-unsigned.apk
+          echo "${{ github.run_number }}" > fakka-android/out/build.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add fakka/fakka.apk
-          git commit -m "Fakka APK build ${{ github.run_number }}" || exit 0
+          git add fakka-android/out
+          git commit -m "Fakka unsigned release build ${{ github.run_number }}" || exit 0
           git pull --rebase origin main
           git push origin HEAD:main
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: fakka-apk
-          path: fakka/fakka.apk

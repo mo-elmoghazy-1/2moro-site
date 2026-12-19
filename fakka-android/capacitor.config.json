@@ -1,6 +1,9 @@
 {
-  "appId": "com.mohamed.fakka",
+  "appId": "com.elmoghazy.fakka",
   "appName": "فكّة",
   "webDir": "www",
-  "android": { "backgroundColor": "#121316", "adjustMarginsForEdgeToEdge": "auto" }
+  "android": {
+    "backgroundColor": "#121316",
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
 }
