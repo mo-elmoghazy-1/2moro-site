@@ -163,7 +163,7 @@ function rowHTML(e) {
 }
 function push(m) {
   trimMsgs(); save();
-  const last = log.querySelector('.day:last-of-type');
+  const ds = log.querySelectorAll('.day'), last = ds[ds.length - 1];
   if (!last || last.textContent !== fmtDay(m.ts)) log.insertAdjacentHTML('beforeend', `<div class="day">${fmtDay(m.ts)}</div>`);
   log.insertAdjacentHTML('beforeend', msgHTML(m));
   requestAnimationFrame(() => log.scrollTo({ top: log.scrollHeight, behavior: RM ? 'auto' : 'smooth' }));
@@ -300,7 +300,7 @@ function countTo(from, to) {
   const el = $('#pillAmt');
   if (RM) { el.textContent = NF.format(Math.round(to)); return; }
   const t0 = performance.now(), dur = 900;
-  const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = NF.format(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); };
+  const step = t => { const k = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - k, 3); el.textContent = NF.format(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
   shownBal = to;
 }
