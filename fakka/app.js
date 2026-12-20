@@ -280,7 +280,7 @@ log.addEventListener('click', ev => {
     const m = S.msgs.find(x => x.id === u.dataset.undo);
     const before = balance();
     m.ids.forEach(id => { const e = S.entries.find(x => x.id === id); if (e) { e.del = true; unlinkGameya(e); } });
-    countTo(before, balance()); save(); renderLog(); refresh(); return toast('اتشال');
+    countTo(before, balance()); save(); renderLog(); refresh(); renderChips(); return toast('اتشال');
   }
   const ed = ev.target.closest('[data-edit]');
   if (ed) editEntry(ed.dataset.edit);
@@ -421,7 +421,8 @@ function countTo(from, to) {
 let view = 'chat', catP = 'cycle';
 function go(v) {
   view = v;
-  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  // الصفحات المستخبية ما تتقريش لقارئ الشاشة (TalkBack) ولا تاخد لمس
+  document.querySelectorAll('.view').forEach(s => { const on = s.id === 'v-' + v; s.classList.toggle('on', on); s.inert = !on; s.setAttribute('aria-hidden', on ? 'false' : 'true'); });
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'dash') renderDash(); if (v === 'fixed') renderFixed(); if (v === 'set') renderSet();
   if (v === 'chat') requestAnimationFrame(() => log.scrollTop = log.scrollHeight);
@@ -583,11 +584,12 @@ $('#v-set').addEventListener('click', e => {
 let onClose = null;
 function sheet(title, html, after) {
   $('#shT').textContent = title; $('#shB').innerHTML = html;
-  $('#sheet').classList.add('on'); $('#scrim').classList.add('on');
+  $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); $('#sheet').inert = false;
   after && after($('#shB'));
   setTimeout(() => $('#shB').querySelector('[autofocus]')?.focus(), 350);
 }
-function closeSheet() { $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); onClose && onClose(); onClose = null; }
+function closeSheet() { $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); $('#sheet').inert = true; onClose && onClose(); onClose = null; }
+$('#sheet').inert = true;
 $('#shX').addEventListener('click', closeSheet); $('#scrim').addEventListener('click', closeSheet);
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
