@@ -102,9 +102,18 @@ function addEntry(o) {
   const e = Object.assign({ id: uid(), ts: Date.now() }, o);
   S.entries.push(e); return e;
 }
+// بنتعلم الكلمات الجديدة بس، مش «اكلت» و«مواصلات» اللي ليها قسم معروف، عشان التصحيح ما يبوظش باقي الرسايل
+const VERBS = new Set('اكلت كلت شربت اتغديت اتعشيت فطرت اتسحرت ركبت شحنت حلقت خرجت اتفسحت كشفت سلفت اشتركت اخدت خدت دفعت صرفت اشتريت جبت ادفع اديت'.split(' '));
+const KNOWN = new Set(P.CATS.flatMap(c => c.kw.split(' ')).filter(Boolean));
+// كلمات اتعلمت غلط في نسخ قديمة («اكلت»، «ركبت»…) بتبوظ التصنيف، فبنشيلها
+Object.keys(S.learned || {}).forEach(k => { if (VERBS.has(k)) delete S.learned[k]; });
 function learn(e) {
   if (e.type !== 'expense' || !e.key) return;
-  e.key.forEach(w => { P.stripPrefix(w).forEach(f => { if (f.length >= 2 && !/^\d/.test(f)) S.learned[f] = e.cat; }); });
+  const ws = e.key.filter(w => !/^\d/.test(w) && w.length >= 2);
+  const nw = ws.filter(w => !P.stripPrefix(w).some(f => KNOWN.has(f) || VERBS.has(f)));
+  // لو كل الكلمات معروفة، ناخد آخر اسم (مش الفعل): «اكلت سندوتش كبدة» نتعلم «كبده» مش «اكلت»
+  const nouns = ws.filter(w => !VERBS.has(P.norm(w).replace(/^و/, '')));
+  (nw.length ? nw : nouns.slice(-1)).forEach(w => { const f = P.stripPrefix(w); S.learned[f[f.length - 1]] = e.cat; });
 }
 function botSay(o) { const m = Object.assign({ id: uid(), who: 'bot', ts: Date.now() }, o); S.msgs.push(m); return m; }
 function meSay(text) { const m = { id: uid(), who: 'me', ts: Date.now(), text }; S.msgs.push(m); return m; }
@@ -176,14 +185,18 @@ function handle(text) {
   const me = meSay(text); push(me);
   // أول مرة: الاسم
   if (!S.name) {
-    S.name = text.replace(/^(انا|اسمي|أنا)\s+/, '').trim().split(/\s+/).slice(0, 2).join(' ').slice(0, 24);
+    const nm = text.replace(/^(انا|اسمي|أنا|إسمي)\s+/, '').replace(/[^\p{L}\s]/gu, ' ').trim().split(/\s+/).slice(0, 2).join(' ').slice(0, 24);
+    if (!nm) return push(botSay({ text: 'اكتب اسمك الأول، بالحروف، وبعدين نكتب الفلوس.' }));
+    S.name = nm;
     push(botSay({ html: `أهلاً يا <b>${esc(S.name)}</b>.\n\nمعاك كام فلوس دلوقتي؟ اكتب الرقم بس، مثلاً 4500` }));
     renderChips(); return refresh();
   }
   const r = P.parseMessage(text, S.learned);
   // أول مرة: رقم لوحده = الرصيد اللي معاك
   if (!S.start) {
-    const amt = r.type === 'entries' && r.items.length === 1 ? r.items[0].amount : null;
+    // «معايا 4000 و500 في المحفظة» = 4500، و«مفيش» أو 0 = صفر
+    const zero = /^(0+|٠+|صفر|مفيش|مفيش فلوس|ولا حاجه|ولا حاجة|ولا مليم)$/.test(P.norm(text).replace(/[.!؟?]/g, '').trim());
+    const amt = r.type === 'entries' ? r.items.reduce((x, i) => x + i.amount, 0) : zero ? 0 : null;
     if (amt != null) {
       S.start = { amount: amt, at: Date.now() };
       push(botSay({ html: `تمام، بدأنا بـ <b>${money(amt)}</b> جنيه.\n\nمن دلوقتي اكتبلي أي حاجة بتصرفها زي ما بتكلم صاحبك، وأنا هوزعها. ممكن أكتر من حاجة في رسالة واحدة:\n«اوبر 75 وطلبات 230»\n«قبضت 3000» للفلوس اللي بتدخل\n«باقي كام؟» أو «صرفت كام على الأكل؟»` }));
@@ -497,8 +510,8 @@ function renderFixed() {
       const idx = monthsBetween(g.start, cur), turnYM = addMonths(g.start, g.turn - 1), total = g.amount * g.months;
       const paidN = g.paid.length, myTurn = cur === turnYM, done = idx >= g.months;
       return `<div class="card"><div class="head"><span class="ico" style="background:#2FBF71">${ic('circle')}</span><b>${esc(g.name)}</b>${money(g.amount)}<small style="color:var(--soft)">/شهر</small></div>
-        <div class="dots">${[...Array(g.months)].map((_, i) => { const m = addMonths(g.start, i); return `<i class="${g.paid.includes(m) ? 'p' : ''} ${i === g.turn - 1 ? 'turn' : ''} ${m === cur ? 'now' : ''}" title="${mName(m)}">${i + 1}</i>`; }).join('')}</div>
-        <div class="note" style="margin:0 0 12px">دفعت ${paidN} من ${g.months} · دورك تقبض في ${mName(turnYM)} ${turnYM.slice(0, 4)} <b>${money(total)}</b>${g.received ? ' · قبضتها' : ''}</div>
+        <div class="dots">${[...Array(g.months)].map((_, i) => { const m = addMonths(g.start, i); return `<i role="button" tabindex="0" data-gdot="${g.id}|${m}" class="${g.paid.includes(m) ? 'p' : ''} ${i === g.turn - 1 ? 'turn' : ''} ${m === cur ? 'now' : ''}" title="${mName(m)}">${i + 1}</i>`; }).join('')}</div>
+        <div class="note" style="margin:0 0 12px">دوس على أي دايرة تعلّمها مدفوعة · دفعت ${paidN} من ${g.months} · دورك تقبض في ${mName(turnYM)} ${turnYM.slice(0, 4)} <b>${money(total)}</b>${g.received ? ' · قبضتها' : ''}</div>
         <div class="btns">${!done && idx >= 0 && !g.paid.includes(cur) ? `<button class="btn pri" data-gpay="${g.id}">${ic('check')} دفعت قسط ${mName(cur)}</button>` : ''}
         ${myTurn && !g.received ? `<button class="btn lime" data-grecv="${g.id}">${ic('coins')} قبضت الجمعية</button>` : ''}
         <button class="btn" data-gedit="${g.id}">${ic('pencil')} تعديل</button></div></div>`; }).join('') : '<div class="card empty">ضيف جمعيتك وهتابع الأقساط ودورك في القبض، والقسط هيتحسب من «بعد الالتزامات».</div>'}</div>
@@ -508,6 +521,12 @@ function renderFixed() {
   ${S.subs.length ? `<p class="note">إجمالي الثابت الشهري: ${money(S.subs.reduce((x, s) => x + (s.cycle === 'y' ? s.amount / 12 : s.amount), 0) + S.gameyas.filter(g => { const i = monthsBetween(g.start, cur); return i >= 0 && i < g.months; }).reduce((x, g) => x + g.amount, 0))} جنيه</p>` : ''}`;
 }
 $('#v-fixed').addEventListener('click', e => {
+  const dot = e.target.closest('[data-gdot]');
+  if (dot) {
+    const [gid, m] = dot.dataset.gdot.split('|'), g = S.gameyas.find(x => x.id === gid);
+    if (g) { g.paid = g.paid.includes(m) ? g.paid.filter(x => x !== m) : g.paid.concat(m); save(); renderFixed(); refresh(); toast(g.paid.includes(m) ? `علّمت ${mName(m)} مدفوع` : `شلت علامة ${mName(m)}`); }
+    return;
+  }
   const t = e.target.closest('button'); if (!t) return;
   const d = t.dataset;
   if (d.add === 'gam') return gamForm();
@@ -638,7 +657,10 @@ function gamForm(id) {
       const n = { name: b.querySelector('#gN').value.trim() || 'الجمعية', amount: +b.querySelector('#gA').value || 0, months: Math.max(2, +b.querySelector('#gM').value || 10), start: b.querySelector('#gS').value, day: Math.min(28, +b.querySelector('#gD').value || 1) };
       n.turn = Math.min(n.months, Math.max(1, +b.querySelector('#gT').value || 1));
       if (!(n.amount > 0)) return toast('اكتب القسط');
-      if (id) Object.assign(g, n); else S.gameyas.push(Object.assign({ id: uid(), paid: [], received: false }, n));
+      // جمعية بدأت من شهور: الشهور اللي فاتت نعتبرها مدفوعة (من غير ما نخصمها تاني من الرصيد)، وتقدر تعدلها بالدوس على الدواير
+      const past = []; for (let i = 0; i < n.months && addMonths(n.start, i) < ym(new Date()); i++) past.push(addMonths(n.start, i));
+      if (id) { Object.assign(g, n); g.paid = g.paid.filter(m => monthsBetween(n.start, m) >= 0 && monthsBetween(n.start, m) < n.months); }
+      else S.gameyas.push(Object.assign({ id: uid(), paid: past, received: n.turn - 1 < past.length }, n));
       save(); closeSheet(); refreshAll();
     };
     b.querySelector('#gDel')?.addEventListener('click', () => { S.gameyas = S.gameyas.filter(x => x.id !== id); save(); closeSheet(); refreshAll(); });

@@ -4,11 +4,11 @@
 
   const CATS = [
     { id: 'food', name: 'أكل وشرب', color: '#FF8A3D', icon: 'food',
-      kw: 'وجبه وجبات اكله سحور فطار_رمضان كوباية قهوتي اتغديت اتعشيت فطرت شربت كلت اكلت اتسحرت سحور فطار_رمضان عشوه مكدونالدز بابا_جونز هرفي كوكو اكل أكل فطار فطور غدا غداء عشا عشاء قهوه كافيه كوفي نسكافيه شاي عصير كشري فول طعميه فلافل شاورما بيتزا برجر بيرجر ماك ماكدونالدز كنتاكي kfc طلبات talabat مطعم سندوتش سندوتشات ساندويتش حلويات حلو ايس ايسكريم بسبوسه كنافه مياه بيبسي كوكاكولا كانز سناكس شيبسي بسكوت دونتس كرواسون كبده حواوشي فطير مشويات كريب سوشي ستاربكس starbucks costa كوستا مشروب مشروبات زبادي باتيه' },
+      kw: 'حاجه_ساقعه ساقعه فشار سحلب كابتشينو لاتيه موكا ازازه_ميه ازازه_مياه ميه_معدنيه وجبه وجبات اكله سحور فطار_رمضان كوباية قهوتي اتغديت اتعشيت فطرت شربت كلت اكلت اتسحرت سحور فطار_رمضان عشوه مكدونالدز بابا_جونز هرفي كوكو اكل أكل فطار فطور غدا غداء عشا عشاء قهوه كافيه كوفي نسكافيه شاي عصير كشري فول طعميه فلافل شاورما بيتزا برجر بيرجر ماك ماكدونالدز كنتاكي kfc طلبات talabat مطعم سندوتش سندوتشات ساندويتش حلويات حلو ايس ايسكريم بسبوسه كنافه مياه بيبسي كوكاكولا كانز سناكس شيبسي بسكوت دونتس كرواسون كبده حواوشي فطير مشويات كريب سوشي ستاربكس starbucks costa كوستا مشروب مشروبات زبادي باتيه مياه ميه' },
     { id: 'grocery', name: 'بقالة وسوبرماركت', color: '#E5B800', icon: 'cart',
-      kw: 'اشتريت_خضار جبت_خضار سوبرماركت ماركت بقاله خضار خضروات فاكهه لحمه لحوم فراخ سمك عيش رز ارز مكرونه كارفور carrefour هايبر سبينيس تموين جبنه لبن بيض زيت سكر منظفات صابون شامبو معجون بقالات خزين' },
+      kw: 'اشتريت_خضار جبت_خضار سوبرماركت ماركت بقاله خضار خضروات فاكهه لحمه لحوم فراخ سمك عيش رز ارز مكرونه كارفور carrefour هايبر سبينيس تموين جبنه لبن بيض زيت سكر منظفات صابون شامبو معجون بقالات خزين طماطم بطاطس بصل خيار ليمون جزر كوسه باذنجان موز برتقال تفاح' },
     { id: 'transport', name: 'مواصلات', color: '#3E8BFF', icon: 'bus',
-      kw: 'ركبت وصلني مشوار مشاوير اوبرين بلت مواصلات مواصله اوبر uber كريم careem ديدي didi اندرايف indrive تاكسي توكتوك تكتك ميكروباص مشروع اتوبيس باص مترو قطر قطار بنزين سولار ركنه جراج سكوتر عربيه موتوسيكل سواق تذكره تذاكر' },
+      kw: 'ركبت وصلني مشوار مشاوير اوبرين بلت مواصلات مواصله اوبر uber كريم careem ديدي didi اندرايف indrive تاكسي توكتوك تكتك ميكروباص مشروع اتوبيس باص مترو قطر قطار بنزين سولار ركنه جراج سكوتر عربيه موتوسيكل سواق' },
     { id: 'subs', name: 'اشتراكات', color: '#9B6BFF', icon: 'repeat',
       kw: 'اشتراك اشتراكات نتفليكس netflix شاهد spotify سبوتيفاي انغامي anghami يوتيوب youtube بريميوم premium chatgpt claude كلود gpt جيم gym watchit icloud اي كلاود جوجل ون canva كانفا' },
     { id: 'phone', name: 'موبايل ونت', color: '#00B3A4', icon: 'wifi',
@@ -18,11 +18,11 @@
     { id: 'bills', name: 'بيت وفواتير', color: '#7C8798', icon: 'home',
       kw: 'كهربا كهرباء غاز ايجار فاتوره فواتير نور صيانه سباك كهربائي نجار بواب زباله عداد' },
     { id: 'study', name: 'دراسة وكورسات', color: '#FF5C8A', icon: 'book',
-      kw: 'اشتركت_في_كورس محاضره كورس كورسات كتاب كتب ملازم ملزمه جامعه كليه مصاريف_دراسيه كورسيرا coursera udemy يوديمي دروس درس سنتر طباعه تصوير مذكرات مذكره امتحان شيت شيتات ادوات كشكول اقلام' },
+      kw: 'اشتركت_في_كورس محاضره كورس كورسات كتاب كتب ملازم ملزمه جامعه كليه مصاريف_دراسيه كورسيرا coursera udemy يوديمي دروس درس سنتر طباعه تصوير مذكرات مذكره امتحان شيت شيتات ادوات كشكول اقلام قلم كراسه' },
     { id: 'health', name: 'صحة', color: '#FF4D4D', icon: 'heart',
       kw: 'كشفت دكتور دكتوره دوا دواء ادويه صيدليه كشف تحاليل تحليل اسنان مستشفي اشعه علاج نضاره عدسات' },
     { id: 'style', name: 'لبس وعناية', color: '#C77DFF', icon: 'shirt',
-      kw: 'حلقت لبس هدوم تيشيرت تيشرت بنطلون جزمه كوتشي شوز هودي جاكيت قميص حلاق حلاقه برفان بارفان كريم_شعر ساعه' },
+      kw: 'حلقت لبس هدوم تيشيرت تيشرت بنطلون جزمه كوتشي شوز هودي جاكيت قميص حلاق حلاقه برفان بارفان كريم_شعر ساعه شنطه شنط شراب_رجالي' },
     { id: 'fun', name: 'خروج وترفيه', color: '#FF7A59', icon: 'ticket',
       kw: 'خرجت اتفسحت قعده كافيه_مع خروجه خروج سينما بلايستيشن بلاي ps ماتش فسحه رحله سفر بولينج العاب لعبه جيمز ستيم steam بادل بلياردو شيشه' },
     { id: 'gifts', name: 'هدايا ومناسبات', color: '#F25CA2', icon: 'gift',
@@ -45,6 +45,8 @@
   ];
 
   const INCOME_VERBS = ['قبضت', 'استلمت', 'جالي', 'جاني', 'جاتلي', 'جالى', 'اتحولي', 'اتحولتلي', 'حولولي', 'حولي', 'كسبت', 'دخلي', 'دخلت_فلوس', 'اخدت', 'خدت', 'لقيت', 'رجعولي', 'رجعلي', 'رجعتلي', 'اتسلفت', 'سلفوني', 'بيعت'];
+  // أفعال ممكن تبقى دخل أو مصروف: «خدت 200 من بابا» دخل، «خدت تاكسي ب 60» مصروف
+  const SOFT_INCOME = ['اخدت', 'خدت', 'لقيت'];
   const INCOME_NOUNS = ['مرتب', 'راتب', 'ماهيه', 'دخل', 'مكافاه', 'بونص'];
   const FILLER = new Set(['دفعت', 'صرفت', 'اشتريت', 'جبت', 'دفعنا', 'في', 'على', 'علي', 'عل', 'ع', 'ب', 'من', 'ل', 'لل', 'جنيه', 'جنية', 'جنيهات', 'ج', 'جم', 'egp', 'le', 'l.e', 'pound', 'بس', 'كمان', 'النهارده', 'انهارده', 'امبارح', 'اول', 'الصبح', 'بالليل', 'وانا', 'انا', 'حق', 'تمن', 'ثمن', 'يا', 'ده', 'دي', 'دول', 'حاجه', 'حوالي', 'تقريبا', 'و']);
 
@@ -156,7 +158,7 @@
   }
 
   function splitParts(text) {
-    return String(text).split(/[\n,،+|؛;]+/).map(s => s.trim()).filter(Boolean);
+    return String(text).replace(/(\d)[,٬](?=\d{3}(?!\d))/g, '$1').split(/[\n,،+|؛;]+/).map(s => s.trim()).filter(Boolean);
   }
 
   function dayOffset(tokens) {
@@ -167,10 +169,13 @@
   }
 
   function isIncome(words) {
+    let soft = false;
     for (const w of words) for (const f of stripPrefix(w)) {
+      if (SOFT_INCOME.includes(f)) { soft = true; continue; }
       if (INCOME_VERBS.includes(f) || INCOME_NOUNS.includes(f)) return true;
     }
-    return false;
+    // «خدت» تبقى دخل بس لو مفيش حاجة في الرسالة شكلها مصروف
+    return soft && !matchCat(cleanWords(words), CATS, null);
   }
 
   function matchCat(words, list, learned) {
@@ -183,12 +188,12 @@
       }
     }
     const joined = ' ' + forms.join(' ') + ' ';
-    for (const c of list) {
+    // الأول الجمل («كريم شعر») وبعدين الكلمة الواحدة («كريم»)
+    for (const phrase of [true, false]) for (const c of list) {
       if (!c.kw) continue;
       for (const k of c.kw.split(' ')) {
-        const kk = k.replace(/_/g, ' ');
-        if (!kk) continue;
-        if (kk.includes(' ') ? joined.includes(' ' + kk + ' ') : forms.includes(kk)) return c.id;
+        if (!k || k.includes('_') !== phrase) continue;
+        if (phrase ? joined.includes(' ' + k.replace(/_/g, ' ') + ' ') : forms.includes(k)) return c.id;
       }
     }
     // مطابقة جزئية للكلمات الطويلة (مثلاً: "نتفليكسي" أو "كارفورr")
@@ -238,13 +243,20 @@
       const tk = tokenize(part); let cur = [];
       tk.forEach((w, i) => {
         const conn = w === 'و' || (w.length >= 3 && w[0] === 'و' && !wordNum(w) && !digitNum(w));
-        if (conn && cur.length && findAmounts(cur).length && findAmounts(tk.slice(i)).length) { segs.push(cur); cur = []; }
+        if (conn && cur.length && findAmounts(cur).length && findAmounts(tk.slice(i)).length) {
+          segs.push(cur); cur = [];
+          if (w === 'و') return;
+          w = w.slice(1);
+        }
         cur.push(w);
       });
       if (cur.length) segs.push(cur);
     }
     for (const tokens of segs) {
-      const spans = findAmounts(tokens);
+      let spans = findAmounts(tokens);
+      // «2 قهوة ب 60»: الرقم الصغير في الأول عدد، والسعر هو اللي بعد «ب»
+      if (spans.length === 2 && cleanWords(tokens.slice(0, spans[0].start)).length === 0 && spans[0].value <= 12 && Number.isInteger(spans[0].value) && spans[1].start > spans[0].end
+          && (/^(ب|بـ|بس|بال|بحوالي)$/.test(tokens[spans[1].start - 1] || '') || (spans[1].end === tokens.length && cleanWords(tokens.slice(spans[0].end, spans[1].start)).length))) spans = [spans[1]];
       if (!spans.length) {
         // جزء من غير رقم: نضيف كلامه للبند اللي قبله
         if (items.length) items[items.length - 1].extra.push(...tokens);
