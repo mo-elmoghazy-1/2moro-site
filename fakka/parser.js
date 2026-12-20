@@ -145,8 +145,11 @@
         apply(n);
         i += joined ? 2 : 1;
       }
+      // «الف و500» أو «2 الف و300»: الرقم اللي بعد كلمة رقم بيكمّلها لو أصغر منها
+      const sofar = total + cur, nx = (tokens[i] || '').match(/^و(\d+)$/);
+      if (nx && (!d || total) && (start === 0 || !cleanWords(tokens.slice(i + 1)).length) && sofar >= 100 && sofar % 100 === 0 && +nx[1] < (sofar >= 1000 ? 1000 : 100)) { cur += +nx[1]; i++; }
       const value = Math.round((total + cur) * 100) / 100;
-      if (value > 0) spans.push({ start, end: i, value, digit: !!d });
+      if (value > 0) spans.push({ start, end: i, value, digit: !!d && !w });
     }
     // لو فيه أرقام مكتوبة بالأرقام، "ميه" لوحدها تبقى مية شرب مش رقم (ازازة ميه 10)
     if (spans.some(s => s.digit)) return spans.filter(s => s.digit || !(s.end - s.start === 1 && /^و?(ميه|مية|مياه)$/.test(tokens[s.start])));
@@ -242,7 +245,7 @@
     for (const part of splitParts(raw)) {
       const tk = tokenize(part); let cur = [];
       tk.forEach((w, i) => {
-        const conn = w === 'و' || (w.length >= 3 && w[0] === 'و' && !wordNum(w) && !digitNum(w));
+        const conn = w === 'و' || (/^و\d/.test(w) && !findAmounts(tk).some(sp => sp.start < i && sp.end === i + 1)) || (w.length >= 3 && w[0] === 'و' && !wordNum(w) && !digitNum(w));
         if (conn && cur.length && findAmounts(cur).length && findAmounts(tk.slice(i)).length) {
           segs.push(cur); cur = [];
           if (w === 'و') return;

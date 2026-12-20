@@ -44,6 +44,8 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NF = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const money = (v, sign) => `<span class="num m">${sign && v > 0 ? '+' : ''}${v < 0 ? '−' : ''}${NF.format(Math.abs(v))}</span>`;
+// نسبة صغيرة جداً تتكتب «أقل من 1%» بدل «0%»
+const pct = r => r > 0 && r < .005 ? '<1%' : Math.round(r * 100) + '%';
 const CAT = id => P.CATS.find(c => c.id === id) || P.INCOME_CATS.find(c => c.id === id) || P.CATS.at(-1);
 const catIco = id => ({ salary: 'coins', freelance: 'brief', gameya_in: 'circle', gift_in: 'gift', other_in: 'up', adjust: 'pencil' }[id] || CAT(id).icon || 'dots');
 
@@ -360,7 +362,7 @@ function setPH() {
 function renderChips() {
   setPH();
   const recent = [];
-  [...live()].reverse().forEach(e => { if (e.type === 'expense' && e.src === 'chat' && !recent.includes(e.note) && recent.length < 5) recent.push(e.note); });
+  [...live()].reverse().forEach(e => { if (e.type === 'expense' && e.src === 'chat' && e.note !== 'تانية' && !recent.includes(e.note) && recent.length < 5) recent.push(e.note); });
   const base = !S.name ? [] : S.start ? ['باقي كام؟', 'صرفت كام النهارده؟', ...recent.map(n => n + ' '), 'قبضت '] : ['1000', '2500', '5000'];
   $('#chips').innerHTML = base.map(c => `<button class="chip" type="button" data-c="${esc(c)}">${esc(c.trim())}</button>`).join('');
 }
@@ -476,7 +478,7 @@ function renderDash() {
   <div class="seg seg3" id="catSeg"><button data-p="week" class="${catP === 'week' ? 'on' : ''}">الأسبوع</button><button data-p="cycle" class="${catP === 'cycle' ? 'on' : ''}">الشهر ده</button><button data-p="all" class="${catP === 'all' ? 'on' : ''}">من الأول</button></div>
   <div class="card cats" style="margin-top:10px">${cats.length ? cats.map(([id, val]) => { const cc = CAT(id), cb = catP === 'cycle' && S.settings.catBudgets[id];
       return `<button class="crow" data-cat="${id}"><span class="ico" style="background:${cc.color}">${ic(cc.icon)}</span>
-      <span><span class="nm">${esc(cc.name)} <em>${Math.round(val / catTot * 100)}%${cb ? ` · الحد ${NF.format(cb)}` : ''}</em></span><span class="bar ${cb && val > cb ? 'over' : ''}"><i data-w="${val / cmax * 100}" style="background:${cc.color}"></i></span></span>
+      <span><span class="nm">${esc(cc.name)} <em>${pct(val / catTot)}${cb ? ` · الحد ${NF.format(cb)}` : ''}</em></span><span class="bar ${cb && val > cb ? 'over' : ''}"><i data-w="${val / cmax * 100}" style="background:${cc.color}"></i></span></span>
       <span class="v">${money(val)}</span></button>`; }).join('') : '<div class="empty">مفيش مصاريف في الفترة دي. سجّل من الشات.</div>'}</div>
   ${cats.length ? `<p class="note">الإجمالي ${money(catTot)} جنيه</p>` : ''}
   <h2>آخر أسبوعين</h2>

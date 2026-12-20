@@ -2,6 +2,7 @@
 window.FakkaReports = function (ctx) {
   const { live, CAT, catIco, cycle, dayStart, MONTHS, DAYS, NF, esc, money, ic, sheet, toast, S } = ctx;
   const day = 864e5;
+  const pct = r => r > 0 && r < .005 ? '<1%' : Math.round(r * 100) + '%';
 
   function range(kind) {
     const t0 = dayStart(Date.now());
@@ -49,7 +50,7 @@ window.FakkaReports = function (ctx) {
       </div>
       ${R.tip ? `<p class="rtip">${esc(R.tip)}</p>` : ''}
       ${R.kind !== 'today' && R.spent ? `<h3>كل يوم صرفت قد إيه</h3><div class="card"><div class="spark rsp">${R.days.map(d => `<div><i class="${d.v ? 'has' : ''} ${d === R.busiest ? 't' : ''}" data-h="${d.v / mx * 100}"></i><small>${R.days.length <= 7 ? DAYS[d.d.getDay()].replace('ال', '') : (d.d.getDate() % 5 === 0 || d.d.getDate() === 1 ? d.d.getDate() : '')}</small></div>`).join('')}</div></div>` : ''}
-      ${R.cats.length ? `<h3>على إيه</h3><div class="card cats">${R.cats.map(x => `<div class="crow"><span class="ico" style="background:${x.c.color}">${ic(x.c.icon)}</span><span><span class="nm">${esc(x.c.name)} <em>${Math.round(x.p * 100)}%</em></span><span class="bar"><i data-w="${x.v / R.cats[0].v * 100}" style="background:${x.c.color}"></i></span></span><span class="v">${money(x.v)}</span></div>`).join('')}</div>` : ''}
+      ${R.cats.length ? `<h3>على إيه</h3><div class="card cats">${R.cats.map(x => `<div class="crow"><span class="ico" style="background:${x.c.color}">${ic(x.c.icon)}</span><span><span class="nm">${esc(x.c.name)} <em>${pct(x.p)}</em></span><span class="bar"><i data-w="${x.v / R.cats[0].v * 100}" style="background:${x.c.color}"></i></span></span><span class="v">${money(x.v)}</span></div>`).join('')}</div>` : ''}
       ${R.top.length ? `<h3>${R.kind === 'today' ? 'صرفت في إيه' : 'أكبر 5 مصاريف'}</h3><div class="card list" style="padding:4px 12px">${R.top.map(e => `<div class="row"><span class="ico" style="background:${CAT(e.cat).color}">${ic(catIco(e.cat))}</span><span class="t"><b>${esc(e.note)}</b><small>${esc(CAT(e.cat).name)}${R.kind === 'today' ? '' : ' · ' + fmtD(new Date(e.ts))}</small></span><span class="a">${money(-e.amount, true)}</span></div>`).join('')}</div>` : ''}
       <div class="btns" style="margin-top:16px"><button class="btn pri" id="rShare" style="flex:1">${ic('share')} شارك التقرير صورة</button></div>
       <p class="note" style="text-align:center">فكّة · Powered by Mohamed Elmoghazy</p>
@@ -121,7 +122,7 @@ window.FakkaReports = function (ctx) {
         const yy = y + 40 + i * 92;
         c.beginPath(); c.arc(W - P - 64, yy + 30, 26, 0, 7); c.fillStyle = x.c.color; c.fill();
         t(x.c.name, W - P - 110, yy + 26, 30, '#121316', 500);
-        t(`${Math.round(x.p * 100)}%`, W - P - 110 - 10 - (c.measureText(x.c.name).width + 14), yy + 26, 24, '#5E6168', 400, 'right', 'ltr');
+        t(pct(x.p), W - P - 110 - 10 - (c.measureText(x.c.name).width + 14), yy + 26, 24, '#5E6168', 400, 'right', 'ltr');
         t(n(x.v), P + 36, yy + 26, 32, '#121316', 600, 'left', 'ltr');
         const bwMax = W - 2 * P - 186; rr(c, W - P - 110 - bwMax, yy + 44, bwMax, 12, 6); c.fillStyle = '#F0EEE8'; c.fill();
         const bl = Math.max(12, bwMax * x.v / R.cats[0].v); rr(c, W - P - 110 - bl, yy + 44, bl, 12, 6); c.fillStyle = x.c.color; c.fill();
