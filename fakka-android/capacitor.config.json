@@ -5,5 +5,10 @@
   "android": {
     "backgroundColor": "#121316",
     "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "plugins": {
+    "Keyboard": {
+      "resizeOnFullScreen": true
+    }
   }
 }

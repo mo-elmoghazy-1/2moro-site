@@ -338,7 +338,14 @@ $('#form').addEventListener('submit', e => {
   const v = inp.value.trim(); if (!v) return;
   inp.value = ''; grow(); handle(v); renderChips();
 });
+// خانة الكتابة بتقول المطلوب في كل خطوة: الاسم، بعدين المبلغ، بعدين المصاريف
+function setPH() {
+  inp.placeholder = !S.name ? 'اكتب اسمك هنا' : !S.start ? 'اكتب المبلغ اللي معاك دلوقتي، مثلاً 4500' : 'اكتب اللي صرفته… مثلاً: مواصلات 20 وقهوة 35';
+  inp.inputMode = S.name && !S.start ? 'decimal' : 'text';
+  inp.setAttribute('aria-label', !S.name ? 'اسمك' : !S.start ? 'المبلغ اللي معاك' : 'اكتب مصروف أو سؤال');
+}
 function renderChips() {
+  setPH();
   const recent = [];
   [...live()].reverse().forEach(e => { if (e.type === 'expense' && e.src === 'chat' && !recent.includes(e.note) && recent.length < 5) recent.push(e.note); });
   const base = !S.name ? [] : S.start ? ['باقي كام؟', 'صرفت كام النهارده؟', ...recent.map(n => n + ' '), 'قبضت '] : ['1000', '2500', '5000'];
@@ -351,6 +358,28 @@ $('#chips').addEventListener('click', e => {
   inp.value = v; grow(); inp.focus();
   inp.setSelectionRange(v.length, v.length);
 });
+
+/* ---------- الكيبورد: خانة الكتابة لازم تفضل باينة فوقه ---------- */
+const appEl = $('#app');
+function fitVV() {
+  const vv = window.visualViewport; if (!vv || kbPad) return;
+  appEl.style.height = vv.height + 'px'; appEl.style.top = vv.offsetTop + 'px';
+  if (document.activeElement === inp) log.scrollTop = log.scrollHeight;
+}
+let kbPad = 0, baseH = window.innerHeight;
+window.visualViewport?.addEventListener('resize', fitVV);
+window.visualViewport?.addEventListener('scroll', fitVV);
+const KB = NATIVE ? window.Capacitor?.Plugins?.Keyboard : null;
+if (KB) {
+  // لو أندرويد ما صغّرش الشاشة لما الكيبورد فتح، نرفع الأبليكيشن بنفسنا بطول الكيبورد
+  KB.addListener('keyboardDidShow', info => setTimeout(() => {
+    if (window.innerHeight > baseH - 80 && info?.keyboardHeight > 50) {
+      kbPad = info.keyboardHeight; appEl.style.height = ''; appEl.style.top = ''; appEl.style.paddingBottom = kbPad + 'px';
+    }
+    log.scrollTop = log.scrollHeight;
+  }, 120));
+  KB.addListener('keyboardDidHide', () => { kbPad = 0; appEl.style.paddingBottom = ''; baseH = window.innerHeight; fitVV(); });
+}
 
 /* ---------- الحركة ---------- */
 function fly() {
