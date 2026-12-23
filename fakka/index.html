@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="فكّة">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 @font-face{font-family:"Readex Pro";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/readex-arabic.woff2) format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
 @font-face{font-family:"Readex Pro";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/readex-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
@@ -37,6 +37,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 header.top{padding:calc(var(--safeT) + 12px) 18px 10px;display:flex;align-items:center;gap:12px}
 .logo{width:38px;height:38px;border-radius:12px;background:var(--hero);display:grid;place-items:center;flex:none}
 .logo i{width:16px;height:16px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px #c6f24e33}
+.logo{overflow:hidden}.logo img{width:100%;height:100%;display:block}
 .hello{flex:1;line-height:1.25}
 .hello b{display:block;font-size:17px;font-weight:600}
 .hello small{color:var(--soft);font-size:13px}
@@ -202,6 +203,7 @@ h2 button{font-size:13px;font-weight:500;color:var(--soft);min-height:36px}
 .set > :last-child{border-bottom:0}
 .set .k{flex:1}
 .set .k small{display:block;color:var(--soft);font-size:12.5px}
+.okb{width:36px;height:36px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;flex:none}.okb svg{width:20px;height:20px}
 .set select.sel{max-width:190px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:8px 10px;font-size:15px}
 .set input[type=number],.set input[type=text]{width:120px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:8px 10px;font-size:16px;text-align:center}
 .sw{appearance:none;width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;transition:background .25s;flex:none;cursor:pointer}
@@ -280,7 +282,7 @@ textarea.mono{font:13px/1.5 ui-monospace,monospace;direction:ltr;min-height:140p
 <body>
 <div id="app">
   <header class="top">
-    <div class="logo" aria-hidden="true"><i></i></div>
+    <div class="logo" aria-hidden="true"><img src="logo-96.png" alt=""></div>
     <div class="hello"><b id="hi">فكّة</b><small id="hiSub">دفترك الشخصي</small></div>
     <button class="pill" id="pill" aria-label="الرصيد، افتح فلوسي"><span class="dot"><i></i></span><div><em>باقي معاك</em><br><span class="num m" id="pillAmt">0</span></div></button>
   </header>
@@ -314,10 +316,10 @@ textarea.mono{font:13px/1.5 ui-monospace,monospace;direction:ltr;min-height:140p
   <div class="sb" id="shB"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="parser.js?v=17"></script>
+<script src="parser.js?v=18"></script>
 <script>window.FAKKA_BUILD = 0;</script>
 <script src="version.js" onerror="0"></script>
-<script src="reports.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="reports.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

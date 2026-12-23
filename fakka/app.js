@@ -427,7 +427,7 @@ function go(v) {
   // الصفحات المستخبية ما تتقريش لقارئ الشاشة (TalkBack) ولا تاخد لمس
   document.querySelectorAll('.view').forEach(s => { const on = s.id === 'v-' + v; s.classList.toggle('on', on); s.inert = !on; s.setAttribute('aria-hidden', on ? 'false' : 'true'); });
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  if (v === 'dash') renderDash(); if (v === 'fixed') renderFixed(); if (v === 'set') { renderSet(); if (LN) notifState().then(() => view === 'set' && renderSet()); }
+  if (v === 'dash') renderDash(); if (v === 'fixed') renderFixed(); if (v === 'set') { renderSet(); if (LN) Promise.all([notifState(), powerState()]).then(() => view === 'set' && renderSet()); }
   if (v === 'chat') requestAnimationFrame(() => log.scrollTop = log.scrollHeight);
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
@@ -569,7 +569,7 @@ function renderSet() {
     <div class="li"><span class="k">الكلمات اللي اتعلمتها<small>${Object.keys(S.learned).length} كلمة بتصنفها على طريقتك</small></span><button class="btn" id="sLearn">عرض</button></div>
     <div class="li"><span class="k">امسح كل حاجة</span><button class="btn dan" id="sWipe">${ic('trash')} امسح</button></div>
   </div>
-  <div class="credit"><span class="logo" aria-hidden="true"><i></i></span><div><b>Powered by Mohamed Elmoghazy</b><small>فكّة من تصميم وتطوير محمد المغازي · نسخة ${window.FAKKA_BUILD ? '1.' + window.FAKKA_BUILD : 'ويب'}</small></div></div>`;
+  <div class="credit"><span class="logo" aria-hidden="true"><img src="logo-96.png" alt=""></span><div><b>Powered by Mohamed Elmoghazy</b><small>فكّة من تصميم وتطوير محمد المغازي · نسخة ${window.FAKKA_BUILD ? '1.' + window.FAKKA_BUILD : 'ويب'}</small></div></div>`;
 }
 $('#v-set').addEventListener('change', e => {
   const id = e.target.id, s = S.settings;
@@ -585,6 +585,7 @@ $('#v-set').addEventListener('change', e => {
 $('#v-set').addEventListener('click', e => {
   const id = e.target.closest('button')?.id;
   if (id === 'sFix') fixBalance(); if (id === 'sExp') exportData(); if (id === 'sImp') importData();
+  if (id === 'sPow') powerSheet(); if (id === 'sNot') PW?.openAppSettings();
   if (id === 'sCsv') exportCSV(); if (id === 'sCats') catBudgets(); if (id === 'sLearn') learned(); if (id === 'sWipe') wipe();
 });
 
@@ -792,13 +793,34 @@ function refresh(anim) {
   if (view === 'dash') renderDash(); if (view === 'fixed') renderFixed();
 }
 function refreshAll(withLog) { if (withLog) renderLog(); else renderLog(); refresh(); if (view === 'set') renderSet(); renderChips(); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { scheduleReminders(); const n = S.entries.length; autoLog(); if (S.entries.length !== n) { save(); refreshAll(); } greet(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { scheduleReminders(); if (PW && $('#sheet').classList.contains('on') && powerSheet.redraw) powerState().then(() => powerSheet.redraw()); const n = S.entries.length; autoLog(); if (S.entries.length !== n) { save(); refreshAll(); } greet(); } });
 
 /* ---------- التذكير: إشعارات على الموبايل نفسه، من غير سيرفر ---------- */
 const LN = NATIVE ? window.Capacitor?.Plugins?.LocalNotifications : null;
 const RID = 7000, RMAX = 42; // أرقام الإشعارات بتاعتنا عشان نلغيها ونعيدها كل مرة
 const QUIET = { '23-9': 'من 11 بالليل لـ 9 الصبح', '0-8': 'من 12 بالليل لـ 8 الصبح', '22-10': 'من 10 بالليل لـ 10 الصبح', '1-7': 'من 1 بالليل لـ 7 الصبح' };
-let notifPerm = null;
+let notifPerm = null, power = null;
+const PW = NATIVE ? window.Capacitor?.Plugins?.FakkaPower : null;
+async function powerState() { if (!PW) return null; try { power = await PW.status(); } catch (e) { power = null; } return power; }
+// بعد إذن الإشعارات: نطلب نعدّي من توفير البطارية، وعلى شاومي نفتح التشغيل التلقائي، عشان التذكير ما يتأخرش
+async function powerSheet(auto) {
+  const st = await powerState(); if (!st) return;
+  if (auto && st.ignoring && !st.xiaomi) return;
+  S.settings.powerAsked = true; save();
+  const draw = b => {
+    b.innerHTML = `<p class="note" style="margin:0 0 14px">أندرويد ساعات بيوقف الأبليكيشنز عشان يوفّر البطارية، فالتذكير ممكن يتأخر. ${power.xiaomi ? 'خطوتين صغيرين' : 'خطوة صغيرة'} وهيوصل في ميعاده.</p>
+      <div class="card set">
+        <div class="li"><span class="k">1. شغّلها في الخلفية<small>${power.ignoring ? 'تمام، اتظبطت' : 'هيطلعلك سؤال، اختار «السماح»'}</small></span>${power.ignoring ? `<span class="okb">${ic('check')}</span>` : `<button class="btn pri" id="pwB">اسمح</button>`}</div>
+        ${power.xiaomi ? `<div class="li"><span class="k">2. التشغيل التلقائي<small>هتفتح صفحة شاومي، فعّل «فكّة» وارجع</small></span><button class="btn" id="pwA">افتحها</button></div>` : ''}
+      </div>
+      <button class="btn wide" id="pwX" style="margin-top:12px">خلاص</button>`;
+    b.querySelector('#pwB')?.addEventListener('click', () => PW.requestIgnore());
+    b.querySelector('#pwA')?.addEventListener('click', () => { S.settings.autostartOpened = true; save(); PW.openAutostart(); });
+    b.querySelector('#pwX').onclick = () => { closeSheet(); if (view === 'set') renderSet(); };
+  };
+  sheet('خلّي التذكير يوصل في ميعاده', '', b => { draw(b); powerSheet.redraw = () => draw(b); });
+  onClose = () => { powerSheet.redraw = null; };
+}
 function remindTimes(now = new Date()) {
   const r = S.settings.remind, [qs, qe] = r.quiet.split('-').map(Number), out = [];
   const isQuiet = d => { const h = d.getHours() + d.getMinutes() / 60; return qs > qe ? (h >= qs || h < qe) : (h >= qs && h < qe); };
@@ -849,8 +871,11 @@ async function askNotif(fromSettings) {
   let st = await notifState();
   if (st !== 'granted' && st !== 'denied') { try { st = (await LN.requestPermissions()).display; } catch (e) {} }
   notifPerm = st;
-  if (st === 'granted') { S.settings.remind.on = true; save(); scheduleReminders(); if (fromSettings) toast(`تمام، هفكّرك كل ${S.settings.remind.every} ساعات`); }
-  else if (fromSettings) toast('الإشعارات مقفولة. افتح إعدادات الموبايل ← التطبيقات ← فكّة ← الإشعارات');
+  if (st === 'granted') {
+    S.settings.remind.on = true; save(); scheduleReminders();
+    if (fromSettings) toast(`تمام، هفكّرك كل ${S.settings.remind.every} ساعات`);
+    if (!S.settings.powerAsked) setTimeout(() => powerSheet(true), 700);
+  } else if (fromSettings) { toast('الإشعارات مقفولة، هفتحلك إعدادات فكّة تفعّلها'); PW?.openAppSettings(); }
   if (view === 'set') renderSet();
 }
 if (LN) {
@@ -862,7 +887,9 @@ function remindHTML() {
   const off = notifPerm === 'denied';
   return `<label><span class="k">فكّرني أسجّل<small>${off ? 'الإشعارات مقفولة من إعدادات الموبايل، افتحها لفكّة' : 'إشعار يفكّرك تسجّل اللي صرفته أو اللي دخلك'}</small></span><input type="checkbox" class="sw" id="sRem" ${r.on && !off ? 'checked' : ''}></label>
     ${r.on && !off ? `<label><span class="k">كل قد إيه</span><select id="sRemE" class="sel">${[2, 3, 4, 6, 8].map(h => `<option value="${h}" ${r.every === h ? 'selected' : ''}>كل ${h} ساعات</option>`).join('')}</select></label>
-    <label><span class="k">ما تبعتش<small>في الوقت ده مفيش إشعارات</small></span><select id="sRemQ" class="sel">${Object.entries(QUIET).map(([k, v]) => `<option value="${k}" ${r.quiet === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>` : ''}`;
+    <label><span class="k">ما تبعتش<small>في الوقت ده مفيش إشعارات</small></span><select id="sRemQ" class="sel">${Object.entries(QUIET).map(([k, v]) => `<option value="${k}" ${r.quiet === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    ${PW ? `<div class="li"><span class="k">يوصل في ميعاده<small>${power?.ignoring ? 'شغّال في الخلفية' : 'اسمح لفكّة تشتغل في الخلفية عشان التذكير ما يتأخرش'}</small></span><button class="btn" id="sPow">${power?.ignoring ? 'راجع' : 'ظبّط'}</button></div>` : ''}` : ''}
+    ${off && PW ? `<div class="li"><span class="k">فعّل الإشعارات<small>هتفتح صفحة فكّة في إعدادات الموبايل</small></span><button class="btn" id="sNot">افتح</button></div>` : ''}`;
 }
 
 const REP = window.FakkaReports({ live, CAT, catIco, cycle, dayStart, MONTHS, DAYS, NF, esc, money, ic, sheet, toast, S: () => S });
