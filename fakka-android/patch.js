@@ -23,6 +23,14 @@ const mf = path.join(app, 'src', 'main', 'AndroidManifest.xml');
 let m = fs.readFileSync(mf, 'utf8');
 if (!m.includes('windowSoftInputMode')) m = m.replace('<activity', '<activity\n            android:windowSoftInputMode="adjustResize"');
 fs.writeFileSync(mf, m);
+// إضافة صغيرة بتاعتنا: استثناء توفير البطارية وصفحة التشغيل التلقائي عشان التذكير يوصل
+const javaDir = path.join(app, 'src', 'main', 'java', 'com', 'elmoghazy', 'fakka');
+fs.copyFileSync(path.join(__dirname, 'native', 'FakkaPowerPlugin.java'), path.join(javaDir, 'FakkaPowerPlugin.java'));
+fs.writeFileSync(path.join(javaDir, 'MainActivity.java'),
+  'package com.elmoghazy.fakka;\n\nimport android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(FakkaPowerPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n}\n');
+m = fs.readFileSync(mf, 'utf8');
+if (!m.includes('REQUEST_IGNORE_BATTERY_OPTIMIZATIONS')) m = m.replace('</manifest>', '    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n</manifest>');
+fs.writeFileSync(mf, m);
 // رقم النسخة عشان كل نسخة جديدة تتثبت فوق القديمة من غير ما بياناتك تضيع
 const bg = path.join(app, 'build.gradle');
 let g = fs.readFileSync(bg, 'utf8');
