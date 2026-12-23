@@ -33,11 +33,12 @@ $('#send').innerHTML = ic('send'); $('#shX').innerHTML = ic('x');
 /* ---------- البيانات ---------- */
 const KEY = 'fakka.v1';
 const fresh = () => ({ v: 1, name: '', start: null, entries: [], msgs: [], learned: {}, gameyas: [], subs: [],
-  settings: { cycleDay: 1, budget: 0, hide: false, catBudgets: {} } });
+  settings: { cycleDay: 1, budget: 0, hide: false, catBudgets: {}, remind: { on: true, every: 4, quiet: '23-9' } } });
 let S, canStore = true;
 try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { canStore = false; }
 if (!S) S = fresh();
 S.settings = Object.assign(fresh().settings, S.settings || {});
+S.settings.remind = Object.assign(fresh().settings.remind, S.settings.remind || {});
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { canStore = false; } };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -202,6 +203,7 @@ function handle(text) {
     if (amt != null) {
       S.start = { amount: amt, at: Date.now() };
       push(botSay({ html: `تمام، بدأنا بـ <b>${money(amt)}</b> جنيه.\n\nمن دلوقتي اكتبلي أي حاجة بتصرفها زي ما بتكلم صاحبك، وأنا هوزعها. ممكن أكتر من حاجة في رسالة واحدة:\n«اوبر 75 وطلبات 230»\n«قبضت 3000» للفلوس اللي بتدخل\n«باقي كام؟» أو «صرفت كام على الأكل؟»` }));
+      if (LN) setTimeout(() => { push(botSay({ text: `وهفكّرك كل ${S.settings.remind.every} ساعات تسجّل اللي صرفته، ومفيش إشعارات بالليل. وافق على الإشعارات لو حابب، وتقدر تغيّرها من الإعدادات.` })); S.settings.remindAsked = true; save(); setTimeout(() => askNotif(), 900); }, 1200);
       return refresh(true);
     }
     return push(botSay({ text: 'قولي الأول معاك كام فلوس دلوقتي، اكتب الرقم بس، مثلاً 4500' }));
@@ -217,6 +219,7 @@ function handle(text) {
     });
     const after = balance();
     push(botSay({ kind: 'entries', ids, after, warn: warnFor(r.items) }));
+    scheduleReminders(); // التذكير الجاي يبدأ يتحسب من آخر مرة سجّلت
     fly(); countTo(before, after);
     return refresh();
   }
@@ -424,7 +427,7 @@ function go(v) {
   // الصفحات المستخبية ما تتقريش لقارئ الشاشة (TalkBack) ولا تاخد لمس
   document.querySelectorAll('.view').forEach(s => { const on = s.id === 'v-' + v; s.classList.toggle('on', on); s.inert = !on; s.setAttribute('aria-hidden', on ? 'false' : 'true'); });
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  if (v === 'dash') renderDash(); if (v === 'fixed') renderFixed(); if (v === 'set') renderSet();
+  if (v === 'dash') renderDash(); if (v === 'fixed') renderFixed(); if (v === 'set') { renderSet(); if (LN) notifState().then(() => view === 'set' && renderSet()); }
   if (v === 'chat') requestAnimationFrame(() => log.scrollTop = log.scrollHeight);
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
@@ -556,6 +559,8 @@ function renderSet() {
     <div class="li"><span class="k">حدود للأقسام<small>مثلاً الأكل ما يعديش 2000</small></span><button class="btn" id="sCats">تعديل</button></div>
     <label><span class="k">اخفي الأرقام<small>لو بتفتحه قدام حد</small></span><input type="checkbox" class="sw" id="sHide" ${s.hide ? 'checked' : ''}></label>
   </div>
+  <h2>التذكير</h2>
+  <div class="card set">${remindHTML()}</div>
   <h2>بياناتك</h2>
   <div class="card set">
     <div class="li"><span class="k">نسخة احتياطية<small>ملف فيه كل حاجة، احفظه في درايف أو ابعته لنفسك</small></span><button class="btn" id="sExp">${ic('download')} نزّل</button></div>
@@ -572,6 +577,9 @@ $('#v-set').addEventListener('change', e => {
   if (id === 'sDay') s.cycleDay = Math.min(28, Math.max(1, +e.target.value || 1));
   if (id === 'sBud') s.budget = Math.max(0, +e.target.value || 0);
   if (id === 'sHide') { s.hide = e.target.checked; applyHide(); }
+  if (id === 'sRem') { s.remind.on = e.target.checked; save(); if (s.remind.on) return askNotif(true); scheduleReminders(); renderSet(); toast('وقفت التذكير'); }
+  if (id === 'sRemE') { s.remind.every = +e.target.value || 4; save(); scheduleReminders(); toast(`هفكّرك كل ${s.remind.every} ساعات`); }
+  if (id === 'sRemQ') { s.remind.quiet = e.target.value; save(); scheduleReminders(); }
   save(); refresh();
 });
 $('#v-set').addEventListener('click', e => {
@@ -784,7 +792,78 @@ function refresh(anim) {
   if (view === 'dash') renderDash(); if (view === 'fixed') renderFixed();
 }
 function refreshAll(withLog) { if (withLog) renderLog(); else renderLog(); refresh(); if (view === 'set') renderSet(); renderChips(); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { const n = S.entries.length; autoLog(); if (S.entries.length !== n) { save(); refreshAll(); } greet(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { scheduleReminders(); const n = S.entries.length; autoLog(); if (S.entries.length !== n) { save(); refreshAll(); } greet(); } });
+
+/* ---------- التذكير: إشعارات على الموبايل نفسه، من غير سيرفر ---------- */
+const LN = NATIVE ? window.Capacitor?.Plugins?.LocalNotifications : null;
+const RID = 7000, RMAX = 42; // أرقام الإشعارات بتاعتنا عشان نلغيها ونعيدها كل مرة
+const QUIET = { '23-9': 'من 11 بالليل لـ 9 الصبح', '0-8': 'من 12 بالليل لـ 8 الصبح', '22-10': 'من 10 بالليل لـ 10 الصبح', '1-7': 'من 1 بالليل لـ 7 الصبح' };
+let notifPerm = null;
+function remindTimes(now = new Date()) {
+  const r = S.settings.remind, [qs, qe] = r.quiet.split('-').map(Number), out = [];
+  const isQuiet = d => { const h = d.getHours() + d.getMinutes() / 60; return qs > qe ? (h >= qs || h < qe) : (h >= qs && h < qe); };
+  let t = new Date(+now + r.every * 36e5);
+  while (out.length < RMAX && t - now < 7 * 864e5) {
+    let morning = false;
+    if (isQuiet(t)) {
+      // نأجل لأول الصبح، بعد ساعات الهدوء
+      const m = new Date(t); m.setHours(qe, 0, 0, 0); if (m <= t) m.setDate(m.getDate() + 1);
+      t = m; morning = true;
+    }
+    const next = new Date(+t + r.every * 36e5);
+    out.push({ d: t, morning, last: isQuiet(next) });
+    t = next;
+  }
+  return out;
+}
+function remindText(x, i) {
+  const nm = S.name ? ` يا ${S.name}` : '';
+  if (x.morning) return { title: `صباح الخير${nm}`, body: 'لو صرفت حاجة بدري أو نسيت حاجة امبارح، سجّلها دلوقتي في ثانية.' };
+  if (x.last) return { title: 'قبل ما اليوم يخلص', body: 'سجّلت كل اللي صرفته واللي دخلك النهارده؟ اكتبه أو قوله بصوتك.' };
+  const list = [
+    { title: `صرفت حاجة من شوية${nm}؟`, body: 'اكتبها زي ما بتكلم صاحبك: «مواصلات 20 وقهوة 35».' },
+    { title: 'فيه فلوس دخلت أو خرجت؟', body: 'سجّلها دلوقتي عشان تعرف باقي معاك كام بالظبط.' },
+    { title: 'ثانية واحدة من وقتك', body: 'افتح فكّة وقول اللي صرفته بصوتك، وأنا أوزعه.' },
+    { title: 'الفكّة بتجري', body: 'المصاريف الصغيرة هي اللي بتخلّص الشهر. سجّلها أول بأول.' }
+  ];
+  return list[i % list.length];
+}
+async function notifState() {
+  if (!LN) return 'none';
+  try { notifPerm = (await LN.checkPermissions()).display; } catch (e) { notifPerm = 'denied'; }
+  return notifPerm;
+}
+async function scheduleReminders() {
+  if (!LN) return;
+  try {
+    const pend = (await LN.getPending()).notifications.filter(n => n.id >= RID && n.id < RID + 100);
+    if (pend.length) await LN.cancel({ notifications: pend.map(n => ({ id: n.id })) });
+    if (!S.settings.remind.on || !S.start || (await notifState()) !== 'granted') return;
+    await LN.createChannel({ id: 'remind', name: 'تذكير التسجيل', description: 'يفكّرك تسجّل مصاريفك', importance: 3, visibility: 0 }).catch(() => {});
+    const times = remindTimes();
+    await LN.schedule({ notifications: times.map((x, i) => Object.assign({ id: RID + i, channelId: 'remind', schedule: { at: x.d, allowWhileIdle: true }, extra: { go: 'chat' } }, remindText(x, i))) });
+  } catch (e) {}
+}
+async function askNotif(fromSettings) {
+  if (!LN) return;
+  let st = await notifState();
+  if (st !== 'granted' && st !== 'denied') { try { st = (await LN.requestPermissions()).display; } catch (e) {} }
+  notifPerm = st;
+  if (st === 'granted') { S.settings.remind.on = true; save(); scheduleReminders(); if (fromSettings) toast(`تمام، هفكّرك كل ${S.settings.remind.every} ساعات`); }
+  else if (fromSettings) toast('الإشعارات مقفولة. افتح إعدادات الموبايل ← التطبيقات ← فكّة ← الإشعارات');
+  if (view === 'set') renderSet();
+}
+if (LN) {
+  LN.addListener('localNotificationActionPerformed', () => { closeSheet(); go('chat'); setTimeout(() => inp.focus(), 400); });
+}
+function remindHTML() {
+  const r = S.settings.remind;
+  if (!NATIVE) return `<div class="li"><span class="k">فكّرني أسجّل<small>التذكير بيشتغل في أبليكيشن الأندرويد بس</small></span></div>`;
+  const off = notifPerm === 'denied';
+  return `<label><span class="k">فكّرني أسجّل<small>${off ? 'الإشعارات مقفولة من إعدادات الموبايل، افتحها لفكّة' : 'إشعار يفكّرك تسجّل اللي صرفته أو اللي دخلك'}</small></span><input type="checkbox" class="sw" id="sRem" ${r.on && !off ? 'checked' : ''}></label>
+    ${r.on && !off ? `<label><span class="k">كل قد إيه</span><select id="sRemE" class="sel">${[2, 3, 4, 6, 8].map(h => `<option value="${h}" ${r.every === h ? 'selected' : ''}>كل ${h} ساعات</option>`).join('')}</select></label>
+    <label><span class="k">ما تبعتش<small>في الوقت ده مفيش إشعارات</small></span><select id="sRemQ" class="sel">${Object.entries(QUIET).map(([k, v]) => `<option value="${k}" ${r.quiet === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>` : ''}`;
+}
 
 const REP = window.FakkaReports({ live, CAT, catIco, cycle, dayStart, MONTHS, DAYS, NF, esc, money, ic, sheet, toast, S: () => S });
 function boot() {
@@ -794,6 +873,9 @@ function boot() {
   autoLog(); save();
   shownBal = null; renderLog(); refresh(); renderChips(); grow(); go(view);
   if (!canStore) setTimeout(() => toast('المتصفح هنا مش سامح بالحفظ'), 800);
+  // اللي كانوا مستخدمين قبل التذكير: نسألهم مرة واحدة
+  if (LN && S.start && !S.settings.remindAsked) setTimeout(() => { S.settings.remindAsked = true; push(botSay({ text: `جديد في فكّة: هفكّرك كل ${S.settings.remind.every} ساعات تسجّل اللي صرفته أو اللي دخلك، ومفيش إشعارات من 11 بالليل لـ 9 الصبح. وافق على الإشعارات لو حابب، وتقدر تغيّر ده أو تقفله من الإعدادات.` })); askNotif(); }, 1800);
+  else scheduleReminders();
 }
 boot();
 

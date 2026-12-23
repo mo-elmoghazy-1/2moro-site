@@ -13,6 +13,11 @@ for (const d of fs.readdirSync(res)) {
 fs.mkdirSync(path.join(res, 'drawable'), { recursive: true });
 fs.writeFileSync(path.join(res, 'drawable', 'splash.xml'),
   '<?xml version="1.0" encoding="utf-8"?>\n<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n  <item><color android:color="#121316"/></item>\n  <item android:gravity="center" android:width="160dp" android:height="160dp" android:drawable="@mipmap/ic_launcher_foreground"/>\n</layer-list>\n');
+// أيقونة الإشعار الصغيرة: لازم تبقى بيضا بس (عملة فوق موجة)
+fs.writeFileSync(path.join(res, 'drawable', 'ic_stat_fakka.xml'),
+  '<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">\n' +
+  '  <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M12,3.5a5,5 0,1 1,0 10a5,5 0,1 1,0 -10zM12,6a2.5,2.5 0,1 0,0 5a2.5,2.5 0,1 0,0 -5z"/>\n' +
+  '  <path android:fillColor="#FFFFFFFF" android:pathData="M2,16.5Q7,14 12,16.5T22,16.5V21H2Z"/>\n</vector>\n');
 // الكيبورد يزق الشاشة لفوق بدل ما يغطي خانة الكتابة
 const mf = path.join(app, 'src', 'main', 'AndroidManifest.xml');
 let m = fs.readFileSync(mf, 'utf8');

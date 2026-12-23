@@ -9,6 +9,10 @@
   "plugins": {
     "Keyboard": {
       "resizeOnFullScreen": true
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_fakka",
+      "iconColor": "#9CCB1F"
     }
   }
 }
